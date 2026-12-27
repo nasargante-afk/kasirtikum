@@ -634,41 +634,40 @@
         </label>`).join("");
     }
 
-    async function deductIngredientsInTx(tx, items) {
+    function collectIngredientUsage(items) {
       const needed = new Map();
-      for (const item of items) {
-        const qtyItem = Number(item.qty || 0);
-        for (const r of item.recipe || []) {
-          if (!r.ingredientId) continue;
-          const used = Number(r.qty || 0) * qtyItem;
-          needed.set(r.ingredientId, (needed.get(r.ingredientId) || 0) + used);
-        }
-      }
-      for (const [ingId, usedQty] of needed.entries()) {
-        const ref = doc(db, "ingredients", ingId);
-        const snap = await tx.get(ref);
-        if (!snap.exists()) continue;
-        const cur = Number(snap.data().stockQty || 0);
-        tx.update(ref, { stockQty: Math.max(0, cur - usedQty), updatedAt: serverTimestamp() });
-      }
-    }
-
-    async function restoreIngredientsInTx(tx, items) {
-      const restored = new Map();
       for (const item of items || []) {
         const qtyItem = Number(item.qty || 0);
         for (const r of item.recipe || []) {
           if (!r.ingredientId) continue;
-          restored.set(r.ingredientId, (restored.get(r.ingredientId) || 0) + Number(r.qty || 0) * qtyItem);
+          needed.set(r.ingredientId, (needed.get(r.ingredientId) || 0) + Number(r.qty || 0) * qtyItem);
         }
       }
-      for (const [ingId, addQty] of restored.entries()) {
-        const ref = doc(db, "ingredients", ingId);
-        const snap = await tx.get(ref);
-        if (!snap.exists()) continue;
+      return [...needed.entries()];
+    }
+
+    async function deductIngredientsInTx(tx, items) {
+      const entries = collectIngredientUsage(items);
+      if (!entries.length) return;
+      const snaps = await Promise.all(entries.map(([ingId]) => tx.get(doc(db, "ingredients", ingId))));
+      snaps.forEach((snap, idx) => {
+        if (!snap.exists()) return;
+        const [ingId, usedQty] = entries[idx];
         const cur = Number(snap.data().stockQty || 0);
-        tx.update(ref, { stockQty: cur + addQty, updatedAt: serverTimestamp() });
-      }
+        tx.update(doc(db, "ingredients", ingId), { stockQty: Math.max(0, cur - usedQty), updatedAt: serverTimestamp() });
+      });
+    }
+
+    async function restoreIngredientsInTx(tx, items) {
+      const entries = collectIngredientUsage(items);
+      if (!entries.length) return;
+      const snaps = await Promise.all(entries.map(([ingId]) => tx.get(doc(db, "ingredients", ingId))));
+      snaps.forEach((snap, idx) => {
+        if (!snap.exists()) return;
+        const [ingId, addQty] = entries[idx];
+        const cur = Number(snap.data().stockQty || 0);
+        tx.update(doc(db, "ingredients", ingId), { stockQty: cur + addQty, updatedAt: serverTimestamp() });
+      });
     }
 
     function findCustomer(rawPhone) {
@@ -925,24 +924,34 @@
         const selectedIds = [...document.querySelectorAll(".merge-chk:checked")].map((c) => c.value);
         if (selectedIds.length < 2) return showToast("Pilih minimal 2 pesanan untuk digabung.");
         const mergePayMode = document.getElementById("pos-merge-method").value;
-        const extraCart = [...cart];
+        const extraCart = cart.map((c) => ({ ...c }));
+        const needEntries = collectIngredientUsage(extraCart);
 
         await runTransaction(db, async (tx) => {
-          if (extraCart.length) await deductIngredientsInTx(tx, extraCart);
+          // 1. SEMUA READ DULU
+          const orderSnaps = await Promise.all(selectedIds.map((oid) => tx.get(doc(db, "open_orders", oid))));
+          const ingSnaps = await Promise.all(needEntries.map(([ingId]) => tx.get(doc(db, "ingredients", ingId))));
+
+          // 2. BARU SEMUA WRITE
+          ingSnaps.forEach((snap, idx) => {
+            if (!snap.exists()) return;
+            const [ingId, usedQty] = needEntries[idx];
+            const cur = Number(snap.data().stockQty || 0);
+            tx.update(doc(db, "ingredients", ingId), { stockQty: Math.max(0, cur - usedQty), updatedAt: serverTimestamp() });
+          });
+
           const mergedItems = [...extraCart];
           let mergedDiscount = Math.max(0, Number(posDiscountEl.value || 0));
           const mergedLabels = [];
 
-          for (const oid of selectedIds) {
-            const ref = doc(db, "open_orders", oid);
-            const snap = await tx.get(ref);
-            if (!snap.exists()) continue;
+          orderSnaps.forEach((snap, idx) => {
+            if (!snap.exists()) return;
             const d = snap.data();
-            mergedLabels.push(d.label || oid);
+            mergedLabels.push(d.label || selectedIds[idx]);
             mergedDiscount += Number(d.discount || 0);
             for (const it of d.items || []) mergedItems.push(it);
-            tx.delete(ref);
-          }
+            tx.delete(doc(db, "open_orders", selectedIds[idx]));
+          });
 
           const subtotal = mergedItems.reduce((s, c) => s + Number(c.sellPrice || 0) * Number(c.qty || 0), 0);
           const totalCost = mergedItems.reduce((s, c) => s + Number(c.hppCost || 0) * Number(c.qty || 0), 0);
@@ -963,8 +972,7 @@
             });
           } else {
             const isCredit = mergePayMode === "credit";
-            const saleRef = doc(collection(db, "sales"));
-            tx.set(saleRef, {
+            tx.set(doc(collection(db, "sales")), {
               txDate,
               orderType: "merged",
               label: finalLabel,
@@ -1087,8 +1095,6 @@
       const cancelBtn = e.target.closest("[data-cancel-order]");
       if (payBtn) {
         const oid = payBtn.dataset.payOrder;
-        const order = openOrders.find((o) => o.id === oid);
-        if (!order) return;
         const method = prompt("Metode bayar (cash / qris / transfer):", "cash");
         if (!method) return;
         const normMethod = ["cash", "qris", "transfer"].includes(method.toLowerCase()) ? method.toLowerCase() : "cash";
@@ -1147,7 +1153,6 @@
       }
     });
 
-    // Modul Tahap 1 & 2
     hppAddRowBtn.addEventListener("click", () => createRecipeRow());
     hppSellInput.addEventListener("input", calcHppPreview);
     prodSearch.addEventListener("input", renderProducts);
