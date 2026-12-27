@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kasir — Kopi Titik Kumpul</title>
   <link rel="icon" href="data:," />
-  <link rel="manifest" href="./kasir.webmanifest" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#3D2B22" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kasir Tikum" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon/icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 </head>
@@ -59,7 +59,8 @@
             Install App
           </button>
           <a
-            href="./index.html"
+            id="portal-pelanggan-link"
+            href="https://titikkumpulcoffee-afk.github.io/loyaltycard.tikum/index.html"
             target="_blank"
             rel="noopener"
             class="px-3 py-1.5 rounded-lg bg-[#5C4033] hover:bg-[#704F40] text-xs font-medium transition"
@@ -644,6 +645,9 @@
     const CASHIER_PIN = "1234";
     const OUTLET_ID = "tikum-main";
 
+    const portalLinkEl = document.getElementById("portal-pelanggan-link");
+    if (portalLinkEl) portalLinkEl.href = CARD_PORTAL_URL;
+
     const SHIFT_RATES = { pagi: 30000, sore: 30000, long: 60000 };
     const SHIFT_LABELS = { pagi: "Shift Pagi", sore: "Shift Sore", long: "Long Shift" };
 
@@ -681,7 +685,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./kasir-sw.js", { scope: "./" }).catch((err) => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch((err) => {
           console.warn("SW kasir gagal didaftarkan:", err);
         });
       });
@@ -1686,7 +1690,7 @@
       openReceiptModal({ ...payload, methodLabel, stampNote });
 
       if (receiptMember) {
-        // Tombol Kirim WA sudah aktif di modal; buka langsung jika kasir mau
+        // Tombol Kirim WA sudah aktif di modal
       }
 
       cart = [];
