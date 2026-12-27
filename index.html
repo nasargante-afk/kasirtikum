@@ -143,9 +143,8 @@
               <div>
                 <label for="pos-method" class="block text-xs text-[#6B5B50] mb-1">Metode Bayar</label>
                 <select id="pos-method" class="w-full rounded-xl border border-[#D4CBB8] px-2.5 py-2 text-sm bg-white">
-                  <option value="cash">Tunai</option>
-                  <option value="qris">QRIS</option>
-                  <option value="transfer">Transfer</option>
+                  <option value="cash">Cash</option>
+                  <option value="non_cash">Non Tunai</option>
                 </select>
               </div>
               <div>
@@ -159,9 +158,8 @@
               <div id="pos-merge-list" class="space-y-1.5 max-h-36 overflow-y-auto text-xs"></div>
               <select id="pos-merge-method" class="w-full rounded-lg border border-[#D4CBB8] px-2.5 py-1.5 text-xs bg-white">
                 <option value="keep_open">Simpan sebagai Pesanan Terbuka (Belum Bayar)</option>
-                <option value="cash">Gabung & Bayar Tunai</option>
-                <option value="qris">Gabung & Bayar QRIS</option>
-                <option value="transfer">Gabung & Bayar Transfer</option>
+                <option value="cash">Gabung & Bayar Cash</option>
+                <option value="non_cash">Gabung & Bayar Non Tunai</option>
                 <option value="credit">Gabung sebagai Piutang</option>
               </select>
             </div>
@@ -187,19 +185,15 @@
         <form id="ingredient-form" class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-[#2B1E18]">Input Pembelian / Stok Bahan</h2>
-            <span class="text-xs text-[#6B5B50]">Otomatis hitung harga rata-rata & catat arus kas keluar</span>
+            <span class="text-xs text-[#6B5B50]">Jika nama sama, stok & harga rata-rata otomatis terakumulasi • Kas keluar diinput manual di Laporan</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <input id="ing-name" type="text" required placeholder="Nama bahan (cth: Kopi Blend)" class="lg:col-span-2 rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
-            <input id="ing-unit" type="text" required placeholder="Satuan (gr, ml, pcs)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+            <input id="ing-name" type="text" required placeholder="Nama bahan (cth: Susu UHT)" class="lg:col-span-2 rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+            <input id="ing-unit" type="text" required placeholder="Satuan (ml, gr, pcs)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
             <input id="ing-qty" type="number" min="0.01" step="any" required placeholder="Qty beli" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
             <input id="ing-cost" type="number" min="0" step="100" required placeholder="Total harga beli (Rp)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <label class="flex items-center gap-2 text-xs text-[#4A3B32]">
-              <input id="ing-record-cash" type="checkbox" checked class="rounded" />
-              <span>Catat sebagai pengeluaran di Laporan Arus Kas</span>
-            </label>
+          <div class="flex justify-end">
             <button type="submit" class="rounded-xl bg-[#5C4033] hover:bg-[#463026] text-white text-sm font-semibold px-5 py-2">
               Simpan Stok Bahan
             </button>
@@ -329,7 +323,7 @@
           <div class="px-4 py-3 border-b border-[#EFEAE0] flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-bold">Daftar Pesanan Belum Bayar</h2>
-              <p class="text-xs text-[#6B5B50]">Bahan baku sudah terpotong saat pesanan dibuat • Bisa langsung Bayar atau jadikan Piutang</p>
+              <p class="text-xs text-[#6B5B50]">Bahan baku sudah terpotong saat pesanan dibuat • Pilih Bayar (Cash/Non Tunai) atau jadikan Piutang</p>
             </div>
             <span id="orders-count" class="text-xs font-semibold text-[#5C4033]">0 pesanan</span>
           </div>
@@ -504,10 +498,14 @@
 
           <div class="bg-white rounded-2xl border border-[#E2DACB] shadow-sm p-4 space-y-3">
             <h2 class="text-sm font-bold">Arus Kas Manual & Riwayat Kas</h2>
-            <form id="cash-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <form id="cash-form" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
               <select id="cash-type" class="rounded-xl border border-[#D4CBB8] px-2.5 py-2 text-xs bg-white">
-                <option value="in">Kas Masuk</option>
                 <option value="out">Kas Keluar</option>
+                <option value="in">Kas Masuk</option>
+              </select>
+              <select id="cash-method" class="rounded-xl border border-[#D4CBB8] px-2.5 py-2 text-xs bg-white">
+                <option value="cash">Cash</option>
+                <option value="non_cash">Non Tunai</option>
               </select>
               <input id="cash-amount" type="number" min="100" step="100" required placeholder="Nominal (Rp)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-xs" />
               <input id="cash-note" type="text" required placeholder="Catatan" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-xs" />
@@ -518,6 +516,52 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Modal Bayar Pesanan (Cash / Non Tunai) -->
+  <div id="order-pay-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <form id="order-pay-form" class="bg-white rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-xl">
+      <div>
+        <h3 class="font-bold text-base text-[#2B1E18]">Bayar Pesanan</h3>
+        <p id="pay-order-label" class="text-xs text-[#6B5B50] mt-0.5"></p>
+      </div>
+      <input id="pay-order-id" type="hidden" />
+      <div class="flex justify-between text-sm bg-[#FAF7F0] p-3 rounded-xl border border-[#E2DACB]">
+        <span>Total Tagihan</span>
+        <strong id="pay-order-total">Rp0</strong>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-pay-choice="cash" class="pay-choice-btn py-2.5 rounded-xl text-xs font-bold bg-[#5C4033] text-white">Cash</button>
+        <button type="button" data-pay-choice="non_cash" class="pay-choice-btn py-2.5 rounded-xl text-xs font-bold bg-[#F5F0E6] text-[#3D2B22]">Non Tunai</button>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="order-pay-cancel" class="flex-1 rounded-xl bg-[#EFE7DA] text-[#3D2B22] text-sm font-semibold py-2">Batal</button>
+        <button type="submit" class="flex-1 rounded-xl bg-[#16A34A] text-white text-sm font-semibold py-2">Konfirmasi Bayar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Tambah Stok Bahan (Restock Akumulatif) -->
+  <div id="ing-restock-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <form id="ing-restock-form" class="bg-white rounded-2xl p-6 max-w-sm w-full space-y-3 shadow-xl">
+      <div>
+        <h3 class="font-bold text-base text-[#2B1E18]">Tambah Stok Bahan</h3>
+        <p id="restock-ing-info" class="text-xs text-[#6B5B50] mt-0.5"></p>
+      </div>
+      <input id="restock-ing-id" type="hidden" />
+      <div>
+        <label class="block text-xs text-[#6B5B50] mb-1">Jumlah Pembelian Baru</label>
+        <input id="restock-qty" type="number" min="0.01" step="any" required placeholder="Contoh: 2000 (untuk 2 lt ml)" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs text-[#6B5B50] mb-1">Total Harga Pembelian Baru (Rp)</label>
+        <input id="restock-cost" type="number" min="0" step="100" required placeholder="Contoh: 36000" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" id="ing-restock-cancel" class="flex-1 rounded-xl bg-[#EFE7DA] text-[#3D2B22] text-sm font-semibold py-2">Batal</button>
+        <button type="submit" class="flex-1 rounded-xl bg-[#16A34A] text-white text-sm font-semibold py-2">+ Tambahkan</button>
+      </div>
+    </form>
   </div>
 
   <!-- Modal Edit Bahan -->
@@ -618,9 +662,16 @@
     const ingForm = document.getElementById("ingredient-form");
     const ingTbody = document.getElementById("ingredients-tbody");
     const ingCount = document.getElementById("ing-count");
+    const ingRestockModal = document.getElementById("ing-restock-modal");
+    const ingRestockForm = document.getElementById("ing-restock-form");
+    const ingRestockCancel = document.getElementById("ing-restock-cancel");
     const ingEditModal = document.getElementById("ing-edit-modal");
     const ingEditForm = document.getElementById("ing-edit-form");
     const ingEditCancel = document.getElementById("ing-edit-cancel");
+
+    const orderPayModal = document.getElementById("order-pay-modal");
+    const orderPayForm = document.getElementById("order-pay-form");
+    const orderPayCancel = document.getElementById("order-pay-cancel");
 
     const hppForm = document.getElementById("hpp-form");
     const hppRowsEl = document.getElementById("hpp-rows");
@@ -664,6 +715,7 @@
     let cart = [];
     let orderMode = "direct";
     let historyFilter = "all";
+    let payChoice = "cash";
     let maxStamps = 10;
     let unsubIng, unsubProd, unsubOrders, unsubSales, unsubCash, unsubCust, unsubSettings;
     let toastTimer = null;
@@ -710,6 +762,15 @@
       const labels = { direct: "Proses Bayar Langsung", order: "Simpan ke Daftar Pesanan", credit: "Catat sebagai Piutang", merge: "Gabungkan Pesanan Terpilih" };
       posSubmitBtn.textContent = labels[mode] || "Proses";
       renderMergeList();
+    }
+
+    function setPayChoice(choice) {
+      payChoice = choice;
+      document.querySelectorAll(".pay-choice-btn").forEach((b) => {
+        const active = b.dataset.payChoice === choice;
+        b.className = "pay-choice-btn py-2.5 rounded-xl text-xs font-bold " +
+          (active ? "bg-[#5C4033] text-white" : "bg-[#F5F0E6] text-[#3D2B22]");
+      });
     }
 
     function calcCart() {
@@ -827,7 +888,8 @@
           <td class="px-4 py-3">${Number(i.stockQty || 0)} ${i.unit || ""}</td>
           <td class="px-4 py-3">${fmtRp(i.avgCost || 0)} / ${i.unit || ""}</td>
           <td class="px-4 py-3 text-right font-bold">${fmtRp(Number(i.stockQty || 0) * Number(i.avgCost || 0))}</td>
-          <td class="px-4 py-3 text-right">
+          <td class="px-4 py-3 text-right space-x-1">
+            <button type="button" data-restock-ing="${i.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">+ Stok</button>
             <button type="button" data-edit-ing="${i.id}" class="px-2.5 py-1 rounded-lg bg-[#EFE7DA] hover:bg-[#E2D6C3] text-xs font-semibold">Edit</button>
           </td>
         </tr>`).join("");
@@ -929,11 +991,12 @@
       if (!filtered.length) { historyTbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Tidak ada transaksi.</td></tr>`; return; }
       historyTbody.innerHTML = filtered.map((s) => {
         const isPaid = s.paymentStatus === "paid";
+        const methodLabel = s.paymentMethod === "non_cash" ? "Non Tunai" : s.paymentMethod === "cash" ? "Cash" : (s.paymentMethod || "-");
         return `
           <tr>
             <td class="px-4 py-3"><div class="font-semibold">${s.label || "Transaksi"}</div><div class="text-[11px] text-[#6B5B50]">${s.txDate || ""} • ${s.memberPhone || "-"}</div></td>
             <td class="px-4 py-3 text-xs">${(s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ") || "-"}</td>
-            <td class="px-4 py-3 text-xs uppercase">${s.paymentMethod || "-"}</td>
+            <td class="px-4 py-3 text-xs font-semibold">${methodLabel}</td>
             <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${isPaid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${isPaid ? "Lunas" : "Piutang"}</span></td>
             <td class="px-4 py-3"><div class="font-bold">${fmtRp(s.total || 0)}</div><div class="text-[11px] text-emerald-700">Profit: ${fmtRp(s.profit || 0)}</div></td>
             <td class="px-4 py-3 text-right">${!isPaid ? `<button type="button" data-settle-sale="${s.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">Lunasi Piutang</button>` : "-"}</td>
@@ -977,7 +1040,7 @@
 
       cashList.innerHTML = cashMovements.slice(0, 30).map((c) => `
         <div class="py-2 flex items-center justify-between gap-2">
-          <div><div class="font-medium">${c.note || c.source || "Kas"}</div><div class="text-[11px] text-[#6B5B50]">${c.txDate || ""} • ${c.method || "cash"}</div></div>
+          <div><div class="font-medium">${c.note || c.source || "Kas"}</div><div class="text-[11px] text-[#6B5B50]">${c.txDate || ""} • ${c.method === "non_cash" ? "Non Tunai" : "Cash"}</div></div>
           <span class="font-bold ${c.type === "in" ? "text-emerald-700" : "text-red-700"}">${c.type === "in" ? "+" : "-"}${fmtRp(c.amount)}</span>
         </div>`).join("") || `<p class="py-4 text-center text-[#7A6B60]">Belum ada mutasi kas.</p>`;
     }
@@ -1034,7 +1097,7 @@
         renderReports();
       });
       unsubCust = onSnapshot(collection(db, "customers"), (snap) => {
-        customers = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "id"));
+        customers = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || "").localeCompare(String(a.name || ""), "id"));
         renderCustomers();
       });
     }
@@ -1046,6 +1109,7 @@
 
     document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => setActiveTab(b.dataset.tab)));
     document.querySelectorAll(".pos-mode-btn").forEach((b) => b.addEventListener("click", () => setOrderMode(b.dataset.mode)));
+    document.querySelectorAll(".pay-choice-btn").forEach((b) => b.addEventListener("click", () => setPayChoice(b.dataset.payChoice)));
     document.querySelectorAll(".hfilter-btn").forEach((b) => b.addEventListener("click", () => {
       historyFilter = b.dataset.hfilter;
       document.querySelectorAll(".hfilter-btn").forEach((x) => {
@@ -1139,7 +1203,7 @@
               paidAmount: isCredit ? 0 : total, receivableAmount: isCredit ? total : 0, memberPhone: phoneId || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
             });
             if (!isCredit && total > 0) {
-              tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "pos_merge", method: mergePayMode === "cash" ? "cash" : "non_cash", amount: total, note: `Gabung & bayar: ${finalLabel}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+              tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "pos_merge", method: mergePayMode, amount: total, note: `Gabung & bayar: ${finalLabel}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
             }
           }
         });
@@ -1170,7 +1234,7 @@
           memberPhone: phoneId || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
         });
         if (!isCredit && t.total > 0) {
-          tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "pos_direct", method: method === "cash" ? "cash" : "non_cash", amount: t.total, note: label ? `Penjualan: ${label}` : "Penjualan kasir langsung", txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+          tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "pos_direct", method, amount: t.total, note: label ? `Penjualan: ${label}` : "Penjualan kasir langsung", txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
         }
       });
 
@@ -1191,27 +1255,14 @@
 
       if (payBtn) {
         const oid = payBtn.dataset.payOrder;
-        const method = prompt("Metode bayar (cash / qris / transfer):", "cash");
-        if (!method) return;
-        const normMethod = ["cash", "qris", "transfer"].includes(method.toLowerCase()) ? method.toLowerCase() : "cash";
-        const txDate = todayStr();
-        await runTransaction(db, async (tx) => {
-          const ref = doc(db, "open_orders", oid);
-          const snap = await tx.get(ref);
-          if (!snap.exists()) return;
-          const d = snap.data();
-          const total = Number(d.total || 0);
-          tx.set(doc(collection(db, "sales")), {
-            txDate, orderType: "order_paid", label: d.label || "", items: d.items || [], subtotal: Number(d.subtotal || 0), discount: Number(d.discount || 0),
-            total, totalCost: Number(d.totalCost || 0), profit: total - Number(d.totalCost || 0),
-            paymentMethod: normMethod, paymentStatus: "paid", paidAmount: total, receivableAmount: 0, memberPhone: d.memberPhone || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
-          });
-          if (total > 0) {
-            tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "order_settlement", method: normMethod === "cash" ? "cash" : "non_cash", amount: total, note: `Pelunasan pesanan: ${d.label || oid}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
-          }
-          tx.delete(ref);
-        });
-        showToast("Pesanan dibayar & masuk kas.");
+        const ord = openOrders.find((o) => o.id === oid);
+        if (!ord) return;
+        document.getElementById("pay-order-id").value = oid;
+        document.getElementById("pay-order-label").textContent = ord.label || "Pesanan";
+        document.getElementById("pay-order-total").textContent = fmtRp(ord.total || 0);
+        setPayChoice("cash");
+        orderPayModal.classList.remove("hidden");
+        orderPayModal.classList.add("flex");
       } else if (creditBtn) {
         const oid = creditBtn.dataset.creditOrder;
         const txDate = todayStr();
@@ -1243,13 +1294,42 @@
       }
     });
 
+    orderPayCancel.addEventListener("click", () => {
+      orderPayModal.classList.add("hidden");
+      orderPayModal.classList.remove("flex");
+    });
+
+    orderPayForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const oid = document.getElementById("pay-order-id").value;
+      const txDate = todayStr();
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "open_orders", oid);
+        const snap = await tx.get(ref);
+        if (!snap.exists()) return;
+        const d = snap.data();
+        const total = Number(d.total || 0);
+        tx.set(doc(collection(db, "sales")), {
+          txDate, orderType: "order_paid", label: d.label || "", items: d.items || [], subtotal: Number(d.subtotal || 0), discount: Number(d.discount || 0),
+          total, totalCost: Number(d.totalCost || 0), profit: total - Number(d.totalCost || 0),
+          paymentMethod: payChoice, paymentStatus: "paid", paidAmount: total, receivableAmount: 0, memberPhone: d.memberPhone || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
+        });
+        if (total > 0) {
+          tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "order_settlement", method: payChoice, amount: total, note: `Pelunasan pesanan: ${d.label || oid}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+        }
+        tx.delete(ref);
+      });
+      orderPayModal.classList.add("hidden");
+      orderPayModal.classList.remove("flex");
+      showToast(`Pesanan dibayar (${payChoice === "non_cash" ? "Non Tunai" : "Cash"}).`);
+    });
+
     historyTbody.addEventListener("click", async (e) => {
       const btn = e.target.closest("[data-settle-sale]");
       if (!btn) return;
       const saleId = btn.dataset.settleSale;
-      const method = prompt("Metode pelunasan piutang (cash / qris / transfer):", "cash");
-      if (!method) return;
-      const normMethod = ["cash", "qris", "transfer"].includes(method.toLowerCase()) ? method.toLowerCase() : "cash";
+      const isNonCash = confirm("Klik OK untuk pelunasan NON TUNAI, atau Cancel untuk CASH.");
+      const method = isNonCash ? "non_cash" : "cash";
       const txDate = todayStr();
 
       await runTransaction(db, async (tx) => {
@@ -1259,9 +1339,9 @@
         const d = snap.data();
         if (d.paymentStatus === "paid") return;
         const amt = Number(d.receivableAmount ?? d.total ?? 0);
-        tx.update(ref, { paymentStatus: "paid", paymentMethod: normMethod, paidAmount: amt, receivableAmount: 0, settledAt: serverTimestamp() });
+        tx.update(ref, { paymentStatus: "paid", paymentMethod: method, paidAmount: amt, receivableAmount: 0, settledAt: serverTimestamp() });
         if (amt > 0) {
-          tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "credit_settlement", method: normMethod === "cash" ? "cash" : "non_cash", amount: amt, note: `Pelunasan piutang: ${d.label || saleId}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+          tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "credit_settlement", method, amount: amt, note: `Pelunasan piutang: ${d.label || saleId}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
         }
       });
       showToast("Piutang berhasil dilunasi.");
@@ -1270,26 +1350,65 @@
     cashForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const type = document.getElementById("cash-type").value;
+      const method = document.getElementById("cash-method").value;
       const amount = Math.max(0, Number(document.getElementById("cash-amount").value || 0));
       const note = document.getElementById("cash-note").value.trim();
       if (!amount || !note) return;
-      await addDoc(collection(db, "cash_movements"), { type, source: "manual", method: "cash", amount, note, txDate: todayStr(), outlet: OUTLET_ID, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "cash_movements"), { type, source: "manual", method, amount, note, txDate: todayStr(), outlet: OUTLET_ID, createdAt: serverTimestamp() });
       cashForm.reset();
       showToast("Mutasi kas tersimpan.");
     });
 
     ingTbody.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-edit-ing]");
-      if (!btn) return;
-      const ing = ingredients.find((i) => i.id === btn.dataset.editIng);
-      if (!ing) return;
-      document.getElementById("edit-ing-id").value = ing.id;
-      document.getElementById("edit-ing-name").value = ing.name || "";
-      document.getElementById("edit-ing-unit").value = ing.unit || "";
-      document.getElementById("edit-ing-stock").value = Number(ing.stockQty || 0);
-      document.getElementById("edit-ing-cost").value = Number(ing.avgCost || 0);
-      ingEditModal.classList.remove("hidden");
-      ingEditModal.classList.add("flex");
+      const restockBtn = e.target.closest("[data-restock-ing]");
+      const editBtn = e.target.closest("[data-edit-ing]");
+      if (restockBtn) {
+        const ing = ingredients.find((i) => i.id === restockBtn.dataset.restockIng);
+        if (!ing) return;
+        document.getElementById("restock-ing-id").value = ing.id;
+        document.getElementById("restock-ing-info").textContent = `${ing.name} • Stok saat ini: ${Number(ing.stockQty || 0)} ${ing.unit || ""}`;
+        document.getElementById("restock-qty").value = "";
+        document.getElementById("restock-cost").value = "";
+        ingRestockModal.classList.remove("hidden");
+        ingRestockModal.classList.add("flex");
+      } else if (editBtn) {
+        const ing = ingredients.find((i) => i.id === editBtn.dataset.editIng);
+        if (!ing) return;
+        document.getElementById("edit-ing-id").value = ing.id;
+        document.getElementById("edit-ing-name").value = ing.name || "";
+        document.getElementById("edit-ing-unit").value = ing.unit || "";
+        document.getElementById("edit-ing-stock").value = Number(ing.stockQty || 0);
+        document.getElementById("edit-ing-cost").value = Number(ing.avgCost || 0);
+        ingEditModal.classList.remove("hidden");
+        ingEditModal.classList.add("flex");
+      }
+    });
+
+    ingRestockCancel.addEventListener("click", () => {
+      ingRestockModal.classList.add("hidden");
+      ingRestockModal.classList.remove("flex");
+    });
+
+    ingRestockForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("restock-ing-id").value;
+      const addQty = Number(document.getElementById("restock-qty").value || 0);
+      const addCost = Math.max(0, Number(document.getElementById("restock-cost").value || 0));
+      if (!id || addQty <= 0) return;
+      const ref = doc(db, "ingredients", id);
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        if (!snap.exists()) return;
+        const d = snap.data();
+        const curQty = Number(d.stockQty || 0);
+        const curAvg = Number(d.avgCost || 0);
+        const nextQty = curQty + addQty;
+        const nextAvg = nextQty > 0 ? ((curQty * curAvg) + addCost) / nextQty : addCost / addQty;
+        tx.update(ref, { stockQty: nextQty, avgCost: nextAvg, updatedAt: serverTimestamp() });
+      });
+      ingRestockModal.classList.add("hidden");
+      ingRestockModal.classList.remove("flex");
+      showToast(`Stok berhasil ditambahkan (+${addQty}).`);
     });
 
     ingEditCancel.addEventListener("click", () => {
@@ -1332,7 +1451,6 @@
       e.preventDefault();
       const name = document.getElementById("ing-name").value.trim(), unit = document.getElementById("ing-unit").value.trim();
       const qty = Number(document.getElementById("ing-qty").value || 0), totalCost = Number(document.getElementById("ing-cost").value || 0);
-      const recordCash = document.getElementById("ing-record-cash").checked;
       if (!name || !unit || qty <= 0) return;
       const existing = ingredients.find((i) => i.name.toLowerCase() === name.toLowerCase());
       const unitPrice = totalCost / qty;
@@ -1348,8 +1466,7 @@
       } else {
         await addDoc(collection(db, "ingredients"), { name, unit, stockQty: qty, avgCost: unitPrice, outlet: OUTLET_ID, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
       }
-      if (recordCash && totalCost > 0) await addDoc(collection(db, "cash_movements"), { type: "out", source: "ingredient_buy", method: "cash", amount: totalCost, note: `Beli bahan: ${name} (${qty} ${unit})`, txDate: todayStr(), outlet: OUTLET_ID, createdAt: serverTimestamp() });
-      ingForm.reset(); document.getElementById("ing-record-cash").checked = true; showToast("Stok bahan tersimpan.");
+      ingForm.reset(); showToast("Stok bahan tersimpan.");
     });
 
     hppForm.addEventListener("submit", async (e) => {
