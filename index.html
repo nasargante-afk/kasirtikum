@@ -51,7 +51,7 @@
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight">POS Kasir — Titik Kumpul Coffee</h1>
-          <p class="text-xs text-[#D8CFC2]">@tikum.pangkep • Bahan terpotong saat order • Piutang tercatat terpisah</p>
+          <p class="text-xs text-[#D8CFC2]">@tikum.pangkep • Bahan terpotong saat order • Stempel hanya transaksi lunas</p>
         </div>
         <div class="flex items-center gap-2">
           <a
@@ -89,7 +89,7 @@
         <span id="status-toast" class="px-2 text-xs text-[#5C4033] font-medium"></span>
       </nav>
 
-      <!-- 0. KASIR (4 MODE) -->
+      <!-- 0. KASIR -->
       <section id="tab-cashier" class="tab-panel space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="lg:col-span-2 bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-4">
@@ -115,7 +115,7 @@
 
             <div class="grid grid-cols-2 gap-2">
               <input id="pos-label" type="text" placeholder="Meja / Nama pesanan" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-xs" />
-              <input id="pos-phone" type="tel" placeholder="No. HP member (opsional)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-xs" />
+              <input id="pos-phone" type="tel" placeholder="No. WA member (opsional)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-xs" />
             </div>
 
             <div id="pos-cart" class="divide-y divide-[#EFEAE0] max-h-52 overflow-y-auto text-sm"></div>
@@ -126,7 +126,7 @@
                 <label for="pos-discount" class="text-[#6B5B50]">Diskon Transaksi (Rp)</label>
                 <input id="pos-discount" type="number" min="0" step="500" value="0" class="w-28 rounded-lg border border-[#D4CBB8] px-2.5 py-1 text-right text-sm" />
               </div>
-              <div class="flex justify-between text-base font-bold text-[#2B1E18]"><span>Total</span><span id="pos-total">Rp0</span></div>
+              <div class="flex justify-between text-base font-bold text-[#2B1E18]"><span>Total</span><span id="pos-total">Rp0</strong></div>
             </div>
 
             <div class="space-y-2 pt-2 border-t border-[#EFEAE0]">
@@ -143,7 +143,7 @@
               <div>
                 <label for="pos-method" class="block text-xs text-[#6B5B50] mb-1">Metode Bayar</label>
                 <select id="pos-method" class="w-full rounded-xl border border-[#D4CBB8] px-2.5 py-2 text-sm bg-white">
-                  <option value="cash">Cash</option>
+                  <option value="cash">Tunai</option>
                   <option value="non_cash">Non Tunai</option>
                 </select>
               </div>
@@ -158,7 +158,7 @@
               <div id="pos-merge-list" class="space-y-1.5 max-h-36 overflow-y-auto text-xs"></div>
               <select id="pos-merge-method" class="w-full rounded-lg border border-[#D4CBB8] px-2.5 py-1.5 text-xs bg-white">
                 <option value="keep_open">Simpan sebagai Pesanan Terbuka (Belum Bayar)</option>
-                <option value="cash">Gabung & Bayar Cash</option>
+                <option value="cash">Gabung & Bayar Tunai</option>
                 <option value="non_cash">Gabung & Bayar Non Tunai</option>
                 <option value="credit">Gabung sebagai Piutang</option>
               </select>
@@ -170,7 +170,7 @@
 
             <label id="pos-stamp-row" class="flex items-center gap-2 text-xs text-[#4A3B32]">
               <input id="pos-auto-stamp" type="checkbox" checked class="rounded" />
-              <span>Otomatis +1 stempel member jika total ≥ Rp15.000</span>
+              <span>Otomatis +1 stempel member terdaftar jika lunas & ≥ Rp15.000</span>
             </label>
 
             <button id="pos-submit" type="button" class="w-full rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-bold py-2.5">
@@ -185,7 +185,7 @@
         <form id="ingredient-form" class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-[#2B1E18]">Input Pembelian / Stok Bahan</h2>
-            <span class="text-xs text-[#6B5B50]">Jika nama sama, stok & harga rata-rata otomatis terakumulasi • Kas keluar diinput manual di Laporan</span>
+            <span class="text-xs text-[#6B5B50]">Stok & rata-rata otomatis terakumulasi • Kas keluar diinput manual di Laporan</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <input id="ing-name" type="text" required placeholder="Nama bahan (cth: Susu UHT)" class="lg:col-span-2 rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
@@ -317,13 +317,13 @@
         </div>
       </section>
 
-      <!-- 4. DAFTAR PESANAN (BELUM BAYAR) -->
+      <!-- 4. DAFTAR PESANAN -->
       <section id="tab-orders" class="tab-panel hidden space-y-5">
         <div class="bg-white rounded-2xl border border-[#E2DACB] shadow-sm overflow-hidden">
           <div class="px-4 py-3 border-b border-[#EFEAE0] flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-bold">Daftar Pesanan Belum Bayar</h2>
-              <p class="text-xs text-[#6B5B50]">Bahan baku sudah terpotong saat pesanan dibuat • Pilih Bayar (Cash/Non Tunai) atau jadikan Piutang</p>
+              <p class="text-xs text-[#6B5B50]">Stempel belum diberikan saat order • Baru bertambah saat Bayar (Lunas)</p>
             </div>
             <span id="orders-count" class="text-xs font-semibold text-[#5C4033]">0 pesanan</span>
           </div>
@@ -355,7 +355,7 @@
               <button type="button" data-hfilter="paid" class="hfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F5F0E6] text-[#3D2B22]">Lunas</button>
               <button type="button" data-hfilter="unpaid" class="hfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F5F0E6] text-[#3D2B22]">Piutang</button>
             </div>
-            <input id="history-search" type="search" placeholder="Cari label / no. HP..." class="rounded-lg border border-[#D4CBB8] px-3 py-1.5 text-xs w-56" />
+            <input id="history-search" type="search" placeholder="Cari label / no. WA..." class="rounded-lg border border-[#D4CBB8] px-3 py-1.5 text-xs w-56" />
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
@@ -404,7 +404,7 @@
           <form id="cust-add-form" class="lg:col-span-2 bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-3">
             <h2 class="text-sm font-bold text-[#2B1E18]">Tambah Member Baru</h2>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input id="cust-phone" type="tel" required placeholder="No. HP (cth: 082347034144)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+              <input id="cust-phone" type="tel" required placeholder="No. WA (cth: 082347034144)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
               <input id="cust-name" type="text" required placeholder="Nama Pelanggan" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
               <button type="submit" class="rounded-xl bg-[#5C4033] hover:bg-[#463026] text-white text-sm font-semibold py-2 px-4">+ Tambah Member</button>
             </div>
@@ -412,7 +412,7 @@
 
           <div class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-3">
             <h2 class="text-sm font-bold text-[#2B1E18]">Cari Member</h2>
-            <input id="cust-search" type="search" placeholder="Ketik nama atau no. HP..." class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+            <input id="cust-search" type="search" placeholder="Ketik nama atau no. WA..." class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
           </div>
         </section>
 
@@ -437,14 +437,23 @@
 
       <!-- 7. LAPORAN -->
       <section id="tab-reports" class="tab-panel hidden space-y-5">
-        <div class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm flex flex-wrap items-end gap-3">
-          <div>
-            <label for="rep-date" class="block text-xs text-[#6B5B50] mb-1">Tanggal (Omset Harian)</label>
-            <input id="rep-date" type="date" class="rounded-xl border border-[#D4CBB8] px-3 py-1.5 text-sm" />
+        <div class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm flex flex-wrap items-end justify-between gap-3">
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <label for="rep-date" class="block text-xs text-[#6B5B50] mb-1">Tanggal (Omset Harian)</label>
+              <input id="rep-date" type="date" class="rounded-xl border border-[#D4CBB8] px-3 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label for="rep-month" class="block text-xs text-[#6B5B50] mb-1">Bulan (Omset Bulanan)</label>
+              <input id="rep-month" type="month" class="rounded-xl border border-[#D4CBB8] px-3 py-1.5 text-sm" />
+            </div>
           </div>
-          <div>
-            <label for="rep-month" class="block text-xs text-[#6B5B50] mb-1">Bulan (Omset Bulanan)</label>
-            <input id="rep-month" type="month" class="rounded-xl border border-[#D4CBB8] px-3 py-1.5 text-sm" />
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="rep-dl-sales" class="px-3 py-1.5 rounded-xl bg-[#5C4033] text-white text-xs font-semibold">Unduh Penjualan (CSV)</button>
+            <button type="button" id="rep-dl-cash" class="px-3 py-1.5 rounded-xl bg-[#EFE7DA] text-[#3D2B22] text-xs font-semibold">Unduh Kas (CSV)</button>
+            <button type="button" id="rep-dl-summary" class="px-3 py-1.5 rounded-xl bg-[#16A34A] text-white text-xs font-semibold">Unduh Rekap (CSV)</button>
+            <button type="button" id="rep-reset-btn" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Reset Laporan</button>
           </div>
         </div>
 
@@ -504,7 +513,7 @@
                 <option value="in">Kas Masuk</option>
               </select>
               <select id="cash-method" class="rounded-xl border border-[#D4CBB8] px-2.5 py-2 text-xs bg-white">
-                <option value="cash">Cash</option>
+                <option value="cash">Tunai</option>
                 <option value="non_cash">Non Tunai</option>
               </select>
               <input id="cash-amount" type="number" min="100" step="100" required placeholder="Nominal (Rp)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-xs" />
@@ -518,7 +527,7 @@
     </main>
   </div>
 
-  <!-- Modal Bayar Pesanan (Cash / Non Tunai) -->
+  <!-- Modal Bayar Pesanan -->
   <div id="order-pay-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <form id="order-pay-form" class="bg-white rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-xl">
       <div>
@@ -530,8 +539,12 @@
         <span>Total Tagihan</span>
         <strong id="pay-order-total">Rp0</strong>
       </div>
+      <div>
+        <label class="block text-xs text-[#6B5B50] mb-1">No. WA Member Terdaftar (opsional untuk stempel)</label>
+        <input id="pay-order-phone" type="tel" placeholder="08..." class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+      </div>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" data-pay-choice="cash" class="pay-choice-btn py-2.5 rounded-xl text-xs font-bold bg-[#5C4033] text-white">Cash</button>
+        <button type="button" data-pay-choice="cash" class="pay-choice-btn py-2.5 rounded-xl text-xs font-bold bg-[#5C4033] text-white">Tunai</button>
         <button type="button" data-pay-choice="non_cash" class="pay-choice-btn py-2.5 rounded-xl text-xs font-bold bg-[#F5F0E6] text-[#3D2B22]">Non Tunai</button>
       </div>
       <div class="flex gap-2 pt-1">
@@ -541,7 +554,34 @@
     </form>
   </div>
 
-  <!-- Modal Tambah Stok Bahan (Restock Akumulatif) -->
+  <!-- Modal Lunasi Piutang -->
+  <div id="settle-credit-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <form id="settle-credit-form" class="bg-white rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-xl">
+      <div>
+        <h3 class="font-bold text-base text-[#2B1E18]">Lunasi Piutang</h3>
+        <p id="settle-credit-label" class="text-xs text-[#6B5B50] mt-0.5"></p>
+      </div>
+      <input id="settle-credit-id" type="hidden" />
+      <div class="flex justify-between text-sm bg-[#FAF7F0] p-3 rounded-xl border border-[#E2DACB]">
+        <span>Sisa Piutang</span>
+        <strong id="settle-credit-amount">Rp0</strong>
+      </div>
+      <div>
+        <label class="block text-xs text-[#6B5B50] mb-1">No. WA Member Terdaftar (opsional untuk stempel)</label>
+        <input id="settle-credit-phone" type="tel" placeholder="08..." class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-settle-choice="cash" class="settle-choice-btn py-2.5 rounded-xl text-xs font-bold bg-[#5C4033] text-white">Tunai</button>
+        <button type="button" data-settle-choice="non_cash" class="settle-choice-btn py-2.5 rounded-xl text-xs font-bold bg-[#F5F0E6] text-[#3D2B22]">Non Tunai</button>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="settle-credit-cancel" class="flex-1 rounded-xl bg-[#EFE7DA] text-[#3D2B22] text-sm font-semibold py-2">Batal</button>
+        <button type="submit" class="flex-1 rounded-xl bg-[#16A34A] text-white text-sm font-semibold py-2">Konfirmasi Lunas</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Restock Bahan -->
   <div id="ing-restock-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <form id="ing-restock-form" class="bg-white rounded-2xl p-6 max-w-sm w-full space-y-3 shadow-xl">
       <div>
@@ -551,11 +591,11 @@
       <input id="restock-ing-id" type="hidden" />
       <div>
         <label class="block text-xs text-[#6B5B50] mb-1">Jumlah Pembelian Baru</label>
-        <input id="restock-qty" type="number" min="0.01" step="any" required placeholder="Contoh: 2000 (untuk 2 lt ml)" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+        <input id="restock-qty" type="number" min="0.01" step="any" required class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
       </div>
       <div>
         <label class="block text-xs text-[#6B5B50] mb-1">Total Harga Pembelian Baru (Rp)</label>
-        <input id="restock-cost" type="number" min="0" step="100" required placeholder="Contoh: 36000" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+        <input id="restock-cost" type="number" min="0" step="100" required class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
       </div>
       <div class="flex gap-2 pt-2">
         <button type="button" id="ing-restock-cancel" class="flex-1 rounded-xl bg-[#EFE7DA] text-[#3D2B22] text-sm font-semibold py-2">Batal</button>
@@ -594,6 +634,55 @@
     </form>
   </div>
 
+  <!-- Modal Edit Mutasi Kas -->
+  <div id="cash-edit-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <form id="cash-edit-form" class="bg-white rounded-2xl p-6 max-w-sm w-full space-y-3 shadow-xl">
+      <h3 class="font-bold text-base text-[#2B1E18]">Edit Mutasi Kas</h3>
+      <input id="edit-cash-id" type="hidden" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="edit-cash-type" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm bg-white">
+          <option value="in">Kas Masuk</option>
+          <option value="out">Kas Keluar</option>
+        </select>
+        <select id="edit-cash-method" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm bg-white">
+          <option value="cash">Tunai</option>
+          <option value="non_cash">Non Tunai</option>
+        </select>
+      </div>
+      <input id="edit-cash-amount" type="number" min="0" step="100" required placeholder="Nominal (Rp)" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+      <input id="edit-cash-note" type="text" required placeholder="Catatan" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+      <div class="flex gap-2 pt-2">
+        <button type="button" id="cash-edit-cancel" class="flex-1 rounded-xl bg-[#EFE7DA] text-[#3D2B22] text-sm font-semibold py-2">Batal</button>
+        <button type="submit" class="flex-1 rounded-xl bg-[#5C4033] text-white text-sm font-semibold py-2">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Edit Transaksi Penjualan -->
+  <div id="sale-edit-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <form id="sale-edit-form" class="bg-white rounded-2xl p-6 max-w-sm w-full space-y-3 shadow-xl">
+      <h3 class="font-bold text-base text-[#2B1E18]">Edit Transaksi Penjualan</h3>
+      <input id="edit-sale-id" type="hidden" />
+      <input id="edit-sale-label" type="text" placeholder="Label / Meja" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="edit-sale-method" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm bg-white">
+          <option value="cash">Tunai</option>
+          <option value="non_cash">Non Tunai</option>
+          <option value="credit">Piutang</option>
+        </select>
+        <select id="edit-sale-status" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm bg-white">
+          <option value="paid">Lunas</option>
+          <option value="unpaid">Piutang</option>
+        </select>
+      </div>
+      <input id="edit-sale-total" type="number" min="0" step="100" required placeholder="Total (Rp)" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+      <div class="flex gap-2 pt-2">
+        <button type="button" id="sale-edit-cancel" class="flex-1 rounded-xl bg-[#EFE7DA] text-[#3D2B22] text-sm font-semibold py-2">Batal</button>
+        <button type="submit" class="flex-1 rounded-xl bg-[#5C4033] text-white text-sm font-semibold py-2">Simpan</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Modal QR Member -->
   <div id="qr-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-xl">
@@ -620,6 +709,7 @@
       deleteDoc,
       addDoc,
       runTransaction,
+      writeBatch,
       onSnapshot,
       serverTimestamp,
       increment
@@ -673,6 +763,18 @@
     const orderPayForm = document.getElementById("order-pay-form");
     const orderPayCancel = document.getElementById("order-pay-cancel");
 
+    const settleCreditModal = document.getElementById("settle-credit-modal");
+    const settleCreditForm = document.getElementById("settle-credit-form");
+    const settleCreditCancel = document.getElementById("settle-credit-cancel");
+
+    const cashEditModal = document.getElementById("cash-edit-modal");
+    const cashEditForm = document.getElementById("cash-edit-form");
+    const cashEditCancel = document.getElementById("cash-edit-cancel");
+
+    const saleEditModal = document.getElementById("sale-edit-modal");
+    const saleEditForm = document.getElementById("sale-edit-form");
+    const saleEditCancel = document.getElementById("sale-edit-cancel");
+
     const hppForm = document.getElementById("hpp-form");
     const hppRowsEl = document.getElementById("hpp-rows");
     const hppAddRowBtn = document.getElementById("hpp-add-row");
@@ -716,6 +818,7 @@
     let orderMode = "direct";
     let historyFilter = "all";
     let payChoice = "cash";
+    let settleChoice = "cash";
     let maxStamps = 10;
     let unsubIng, unsubProd, unsubOrders, unsubSales, unsubCash, unsubCust, unsubSettings;
     let toastTimer = null;
@@ -773,6 +876,61 @@
       });
     }
 
+    function setSettleChoice(choice) {
+      settleChoice = choice;
+      document.querySelectorAll(".settle-choice-btn").forEach((b) => {
+        const active = b.dataset.settleChoice === choice;
+        b.className = "settle-choice-btn py-2.5 rounded-xl text-xs font-bold " +
+          (active ? "bg-[#5C4033] text-white" : "bg-[#F5F0E6] text-[#3D2B22]");
+      });
+    }
+
+    function phoneCandidates(raw) {
+      const d = digitsOnly(raw);
+      if (!d) return [];
+      const set = new Set([d]);
+      if (d.startsWith("62")) set.add("0" + d.slice(2));
+      if (d.startsWith("0")) set.add("62" + d.slice(1));
+      return [...set];
+    }
+
+    function findCustomerDocId(rawPhone) {
+      const cands = phoneCandidates(rawPhone);
+      if (!cands.length) return null;
+      const hit = customers.find((c) => {
+        const mCands = new Set([
+          ...phoneCandidates(c.id),
+          ...phoneCandidates(c.phone),
+          ...phoneCandidates(c.phoneNormalized)
+        ]);
+        return cands.some((x) => mCands.has(x));
+      });
+      return hit ? hit.id : null;
+    }
+
+    async function awardStampInTx(tx, { saleRef, saleData, minAmount = MIN_STAMP_AMOUNT }) {
+      if (saleData.paymentStatus !== "paid") return false;
+      if (saleData.stampAwarded === true) return false;
+      if (Number(saleData.total || 0) < minAmount) return false;
+
+      const custId = findCustomerDocId(saleData.memberPhone);
+      if (!custId) return false;
+
+      const custRef = doc(db, "customers", custId);
+      const custSnap = await tx.get(custRef);
+      if (!custSnap.exists()) return false;
+
+      const curStamps = Number(custSnap.data().stamps || 0);
+      tx.update(custRef, { stamps: curStamps + 1, updatedAt: serverTimestamp() });
+      tx.update(saleRef, { stampAwarded: true, stampCustomerId: custId });
+      tx.set(doc(collection(db, "customers", custId, "logs")), {
+        type: "STAMP_ADD",
+        note: `+1 stempel otomatis transaksi lunas (${fmtRp(saleData.total)})`,
+        createdAt: serverTimestamp()
+      });
+      return true;
+    }
+
     function calcCart() {
       const subtotal = cart.reduce((s, c) => s + Number(c.sellPrice || 0) * Number(c.qty || 0), 0);
       const totalCost = cart.reduce((s, c) => s + Number(c.hppCost || 0) * Number(c.qty || 0), 0);
@@ -804,8 +962,7 @@
       snaps.forEach((snap, idx) => {
         if (!snap.exists()) return;
         const [ingId, usedQty] = entries[idx];
-        const cur = Number(snap.data().stockQty || 0);
-        tx.update(doc(db, "ingredients", ingId), { stockQty: Math.max(0, cur - usedQty), updatedAt: serverTimestamp() });
+        tx.update(doc(db, "ingredients", ingId), { stockQty: Math.max(0, Number(snap.data().stockQty || 0) - usedQty), updatedAt: serverTimestamp() });
       });
     }
 
@@ -816,53 +973,50 @@
       snaps.forEach((snap, idx) => {
         if (!snap.exists()) return;
         const [ingId, addQty] = entries[idx];
-        const cur = Number(snap.data().stockQty || 0);
-        tx.update(doc(db, "ingredients", ingId), { stockQty: cur + addQty, updatedAt: serverTimestamp() });
+        tx.update(doc(db, "ingredients", ingId), { stockQty: Number(snap.data().stockQty || 0) + addQty, updatedAt: serverTimestamp() });
       });
-    }
-
-    function findCustomer(rawPhone) {
-      const clean = digitsOnly(rawPhone);
-      const norm = normalizeWaPhone(clean);
-      if (!clean && !norm) return null;
-      return customers.find((c) => {
-        const mDig = digitsOnly(c.phone || c.id);
-        return (clean && mDig === clean) || (norm && normalizeWaPhone(mDig) === norm);
-      }) || null;
     }
 
     async function writeCustomerLog(phoneId, type, note) {
       await addDoc(collection(db, "customers", phoneId, "logs"), { type, note, createdAt: serverTimestamp() });
     }
 
+    function downloadCsv(filename, headers, rows) {
+      const esc = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
+      const lines = [headers.map(esc).join(","), ...rows.map((r) => r.map(esc).join(","))];
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     function renderPosProducts() {
       const q = (posSearch.value || "").trim().toLowerCase();
       const activeProds = products.filter((p) => p.active !== false && (!q || String(p.name || "").toLowerCase().includes(q)));
-      if (!activeProds.length) {
-        posProductGrid.innerHTML = `<p class="col-span-full text-xs text-[#7A6B60] py-6 text-center">Belum ada produk aktif.</p>`;
-        return;
-      }
-      posProductGrid.innerHTML = activeProds.map((p) => `
-        <button type="button" data-pos-prod="${p.id}" class="text-left p-3 rounded-xl border border-[#E2DACB] bg-[#FAF7F0] hover:bg-[#EFE7DA] transition">
-          <div class="text-xs font-bold text-[#2B1E18]">${p.name}</div>
-          <div class="text-xs text-[#5C4033] mt-0.5">${fmtRp(p.sellPrice)}</div>
-          <div class="text-[10px] text-[#7A6B60]">HPP: ${fmtRp(p.hppCost)}</div>
-        </button>`).join("");
+      posProductGrid.innerHTML = activeProds.length
+        ? activeProds.map((p) => `
+          <button type="button" data-pos-prod="${p.id}" class="text-left p-3 rounded-xl border border-[#E2DACB] bg-[#FAF7F0] hover:bg-[#EFE7DA] transition">
+            <div class="text-xs font-bold text-[#2B1E18]">${p.name}</div>
+            <div class="text-xs text-[#5C4033] mt-0.5">${fmtRp(p.sellPrice)}</div>
+            <div class="text-[10px] text-[#7A6B60]">HPP: ${fmtRp(p.hppCost)}</div>
+          </button>`).join("")
+        : `<p class="col-span-full text-xs text-[#7A6B60] py-6 text-center">Belum ada produk aktif.</p>`;
     }
 
     function renderCart() {
-      if (!cart.length) {
-        posCartEl.innerHTML = `<p class="py-6 text-center text-xs text-[#7A6B60]">Keranjang kosong.</p>`;
-      } else {
-        posCartEl.innerHTML = cart.map((c, i) => `
+      posCartEl.innerHTML = cart.length
+        ? cart.map((c, i) => `
           <div class="py-2 flex items-center justify-between gap-2">
             <div><div class="text-xs font-semibold">${c.name}</div><div class="text-[11px] text-[#6B5B50]">${fmtRp(c.sellPrice)} x ${c.qty}</div></div>
             <div class="flex items-center gap-1">
               <button type="button" data-dec="${i}" class="px-2 py-0.5 rounded bg-[#EFE7DA] text-xs font-bold">-</button>
               <button type="button" data-inc="${i}" class="px-2 py-0.5 rounded bg-[#5C4033] text-white text-xs font-bold">+</button>
             </div>
-          </div>`).join("");
-      }
+          </div>`).join("")
+        : `<p class="py-6 text-center text-xs text-[#7A6B60]">Keranjang kosong.</p>`;
       const t = calcCart();
       document.getElementById("pos-subtotal").textContent = fmtRp(t.subtotal);
       document.getElementById("pos-total").textContent = fmtRp(t.total);
@@ -871,28 +1025,30 @@
     }
 
     function renderMergeList() {
-      if (!openOrders.length) { posMergeList.innerHTML = `<p class="text-[#7A6B60]">Tidak ada pesanan terbuka.</p>`; return; }
-      posMergeList.innerHTML = openOrders.map((o) => `
-        <label class="flex items-center justify-between gap-2 bg-white p-2 rounded-lg border border-[#E2DACB]">
-          <span class="flex items-center gap-2"><input type="checkbox" value="${o.id}" class="merge-chk rounded" /><span class="font-semibold">${o.label || "Pesanan"}</span></span>
-          <span class="font-bold">${fmtRp(o.total)}</span>
-        </label>`).join("");
+      posMergeList.innerHTML = openOrders.length
+        ? openOrders.map((o) => `
+          <label class="flex items-center justify-between gap-2 bg-white p-2 rounded-lg border border-[#E2DACB]">
+            <span class="flex items-center gap-2"><input type="checkbox" value="${o.id}" class="merge-chk rounded" /><span class="font-semibold">${o.label || "Pesanan"}</span></span>
+            <span class="font-bold">${fmtRp(o.total)}</span>
+          </label>`).join("")
+        : `<p class="text-[#7A6B60]">Tidak ada pesanan terbuka.</p>`;
     }
 
     function renderIngredients() {
       ingCount.textContent = `${ingredients.length} bahan`;
-      if (!ingredients.length) { ingTbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada bahan terdaftar.</td></tr>`; return; }
-      ingTbody.innerHTML = ingredients.map((i) => `
-        <tr>
-          <td class="px-4 py-3 font-semibold">${i.name}</td>
-          <td class="px-4 py-3">${Number(i.stockQty || 0)} ${i.unit || ""}</td>
-          <td class="px-4 py-3">${fmtRp(i.avgCost || 0)} / ${i.unit || ""}</td>
-          <td class="px-4 py-3 text-right font-bold">${fmtRp(Number(i.stockQty || 0) * Number(i.avgCost || 0))}</td>
-          <td class="px-4 py-3 text-right space-x-1">
-            <button type="button" data-restock-ing="${i.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">+ Stok</button>
-            <button type="button" data-edit-ing="${i.id}" class="px-2.5 py-1 rounded-lg bg-[#EFE7DA] hover:bg-[#E2D6C3] text-xs font-semibold">Edit</button>
-          </td>
-        </tr>`).join("");
+      ingTbody.innerHTML = ingredients.length
+        ? ingredients.map((i) => `
+          <tr>
+            <td class="px-4 py-3 font-semibold">${i.name}</td>
+            <td class="px-4 py-3">${Number(i.stockQty || 0)} ${i.unit || ""}</td>
+            <td class="px-4 py-3">${fmtRp(i.avgCost || 0)} / ${i.unit || ""}</td>
+            <td class="px-4 py-3 text-right font-bold">${fmtRp(Number(i.stockQty || 0) * Number(i.avgCost || 0))}</td>
+            <td class="px-4 py-3 text-right space-x-1">
+              <button type="button" data-restock-ing="${i.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">+ Stok</button>
+              <button type="button" data-edit-ing="${i.id}" class="px-2.5 py-1 rounded-lg bg-[#EFE7DA] hover:bg-[#E2D6C3] text-xs font-semibold">Edit</button>
+            </td>
+          </tr>`).join("")
+        : `<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada bahan terdaftar.</td></tr>`;
     }
 
     function createRecipeRow(selectedId = "", qtyVal = "") {
@@ -943,41 +1099,43 @@
     function renderProducts() {
       const q = (prodSearch.value || "").trim().toLowerCase();
       const filtered = products.filter((p) => !q || String(p.name || "").toLowerCase().includes(q));
-      if (!filtered.length) { prodTbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada produk.</td></tr>`; return; }
-      prodTbody.innerHTML = filtered.map((p) => {
-        const cost = Number(p.hppCost || 0), sell = Number(p.sellPrice || 0), profit = sell - cost;
-        const margin = sell > 0 ? ((profit / sell) * 100).toFixed(0) : "0";
-        const active = p.active !== false;
-        return `
-          <tr>
-            <td class="px-4 py-3"><div class="font-semibold">${p.name}</div><div class="text-[11px] text-[#6B5B50]">${(p.recipe || []).length ? `${p.recipe.length} bahan resep` : "Manual"}</div></td>
-            <td class="px-4 py-3">${fmtRp(cost)}</td>
-            <td class="px-4 py-3 font-medium">${fmtRp(sell)}</td>
-            <td class="px-4 py-3 font-bold ${profit >= 0 ? "text-emerald-700" : "text-red-700"}">${fmtRp(profit)} (${margin}%)</td>
-            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${active ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-500"}">${active ? "Aktif" : "Nonaktif"}</span></td>
-            <td class="px-4 py-3 text-right space-x-1">
-              <button type="button" data-toggle-prod="${p.id}" data-active="${active}" class="px-2.5 py-1 rounded-lg bg-[#EFE7DA] text-xs font-semibold">${active ? "Nonaktifkan" : "Aktifkan"}</button>
-              <button type="button" data-del-prod="${p.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Hapus</button>
-            </td>
-          </tr>`;
-      }).join("");
+      prodTbody.innerHTML = filtered.length
+        ? filtered.map((p) => {
+          const cost = Number(p.hppCost || 0), sell = Number(p.sellPrice || 0), profit = sell - cost;
+          const margin = sell > 0 ? ((profit / sell) * 100).toFixed(0) : "0";
+          const active = p.active !== false;
+          return `
+            <tr>
+              <td class="px-4 py-3"><div class="font-semibold">${p.name}</div><div class="text-[11px] text-[#6B5B50]">${(p.recipe || []).length ? `${p.recipe.length} bahan resep` : "Manual"}</div></td>
+              <td class="px-4 py-3">${fmtRp(cost)}</td>
+              <td class="px-4 py-3 font-medium">${fmtRp(sell)}</td>
+              <td class="px-4 py-3 font-bold ${profit >= 0 ? "text-emerald-700" : "text-red-700"}">${fmtRp(profit)} (${margin}%)</td>
+              <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${active ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-500"}">${active ? "Aktif" : "Nonaktif"}</span></td>
+              <td class="px-4 py-3 text-right space-x-1">
+                <button type="button" data-toggle-prod="${p.id}" data-active="${active}" class="px-2.5 py-1 rounded-lg bg-[#EFE7DA] text-xs font-semibold">${active ? "Nonaktifkan" : "Aktifkan"}</button>
+                <button type="button" data-del-prod="${p.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Hapus</button>
+              </td>
+            </tr>`;
+        }).join("")
+        : `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada produk.</td></tr>`;
     }
 
     function renderOrders() {
       ordersCount.textContent = `${openOrders.length} pesanan`;
-      if (!openOrders.length) { ordersTbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Tidak ada pesanan terbuka.</td></tr>`; return; }
-      ordersTbody.innerHTML = openOrders.map((o) => `
-        <tr>
-          <td class="px-4 py-3"><div class="font-semibold">${o.label || "Pesanan"}</div><div class="text-[11px] text-[#6B5B50]">${o.memberPhone || "-"}</div></td>
-          <td class="px-4 py-3 text-xs">${(o.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ") || "-"}</td>
-          <td class="px-4 py-3 text-xs">${fmtRp(o.discount || 0)}</td>
-          <td class="px-4 py-3 font-bold">${fmtRp(o.total || 0)}</td>
-          <td class="px-4 py-3 text-right space-x-1">
-            <button type="button" data-pay-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">Bayar</button>
-            <button type="button" data-credit-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-semibold">Jadi Piutang</button>
-            <button type="button" data-cancel-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Batal</button>
-          </td>
-        </tr>`).join("");
+      ordersTbody.innerHTML = openOrders.length
+        ? openOrders.map((o) => `
+          <tr>
+            <td class="px-4 py-3"><div class="font-semibold">${o.label || "Pesanan"}</div><div class="text-[11px] text-[#6B5B50]">${o.memberPhone || "-"}</div></td>
+            <td class="px-4 py-3 text-xs">${(o.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ") || "-"}</td>
+            <td class="px-4 py-3 text-xs">${fmtRp(o.discount || 0)}</td>
+            <td class="px-4 py-3 font-bold">${fmtRp(o.total || 0)}</td>
+            <td class="px-4 py-3 text-right space-x-1">
+              <button type="button" data-pay-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">Bayar</button>
+              <button type="button" data-credit-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-semibold">Jadi Piutang</button>
+              <button type="button" data-cancel-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Batal</button>
+            </td>
+          </tr>`).join("")
+        : `<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Tidak ada pesanan terbuka.</td></tr>`;
     }
 
     function renderHistory() {
@@ -988,20 +1146,25 @@
         if (!q) return true;
         return String(s.label || "").toLowerCase().includes(q) || String(s.memberPhone || "").toLowerCase().includes(q);
       });
-      if (!filtered.length) { historyTbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Tidak ada transaksi.</td></tr>`; return; }
-      historyTbody.innerHTML = filtered.map((s) => {
-        const isPaid = s.paymentStatus === "paid";
-        const methodLabel = s.paymentMethod === "non_cash" ? "Non Tunai" : s.paymentMethod === "cash" ? "Cash" : (s.paymentMethod || "-");
-        return `
-          <tr>
-            <td class="px-4 py-3"><div class="font-semibold">${s.label || "Transaksi"}</div><div class="text-[11px] text-[#6B5B50]">${s.txDate || ""} • ${s.memberPhone || "-"}</div></td>
-            <td class="px-4 py-3 text-xs">${(s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ") || "-"}</td>
-            <td class="px-4 py-3 text-xs font-semibold">${methodLabel}</td>
-            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${isPaid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${isPaid ? "Lunas" : "Piutang"}</span></td>
-            <td class="px-4 py-3"><div class="font-bold">${fmtRp(s.total || 0)}</div><div class="text-[11px] text-emerald-700">Profit: ${fmtRp(s.profit || 0)}</div></td>
-            <td class="px-4 py-3 text-right">${!isPaid ? `<button type="button" data-settle-sale="${s.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">Lunasi Piutang</button>` : "-"}</td>
-          </tr>`;
-      }).join("");
+      historyTbody.innerHTML = filtered.length
+        ? filtered.map((s) => {
+          const isPaid = s.paymentStatus === "paid";
+          const methodLabel = s.paymentMethod === "non_cash" ? "Non Tunai" : s.paymentMethod === "cash" ? "Tunai" : (s.paymentMethod || "-");
+          return `
+            <tr>
+              <td class="px-4 py-3"><div class="font-semibold">${s.label || "Transaksi"}</div><div class="text-[11px] text-[#6B5B50]">${s.txDate || ""} • ${s.memberPhone || "-"}</div></td>
+              <td class="px-4 py-3 text-xs">${(s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ") || "-"}</td>
+              <td class="px-4 py-3 text-xs font-semibold">${methodLabel}</td>
+              <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${isPaid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${isPaid ? "Lunas" : "Piutang"}</span></td>
+              <td class="px-4 py-3"><div class="font-bold">${fmtRp(s.total || 0)}</div><div class="text-[11px] text-emerald-700">Profit: ${fmtRp(s.profit || 0)}</div></td>
+              <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                ${!isPaid ? `<button type="button" data-settle-sale="${s.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">Lunasi</button>` : ""}
+                <button type="button" data-edit-sale="${s.id}" class="px-2 py-1 rounded-lg bg-[#EFE7DA] text-xs font-semibold">Edit</button>
+                <button type="button" data-del-sale="${s.id}" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Hapus</button>
+              </td>
+            </tr>`;
+        }).join("")
+        : `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Tidak ada transaksi.</td></tr>`;
     }
 
     function renderReports() {
@@ -1038,10 +1201,17 @@
         ? topList.map((t) => `<tr><td class="px-4 py-2 font-medium">${t.name}</td><td class="px-4 py-2 text-right">${t.qty}</td><td class="px-4 py-2 text-right font-semibold">${fmtRp(t.omset)}</td></tr>`).join("")
         : `<tr><td colspan="3" class="px-4 py-5 text-center text-xs text-[#7A6B60]">Belum ada data bulan ini.</td></tr>`;
 
-      cashList.innerHTML = cashMovements.slice(0, 30).map((c) => `
+      cashList.innerHTML = cashMovements.slice(0, 40).map((c) => `
         <div class="py-2 flex items-center justify-between gap-2">
-          <div><div class="font-medium">${c.note || c.source || "Kas"}</div><div class="text-[11px] text-[#6B5B50]">${c.txDate || ""} • ${c.method === "non_cash" ? "Non Tunai" : "Cash"}</div></div>
-          <span class="font-bold ${c.type === "in" ? "text-emerald-700" : "text-red-700"}">${c.type === "in" ? "+" : "-"}${fmtRp(c.amount)}</span>
+          <div>
+            <div class="font-medium">${c.note || c.source || "Kas"}</div>
+            <div class="text-[11px] text-[#6B5B50]">${c.txDate || ""} • ${c.method === "non_cash" ? "Non Tunai" : "Tunai"}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold ${c.type === "in" ? "text-emerald-700" : "text-red-700"}">${c.type === "in" ? "+" : "-"}${fmtRp(c.amount)}</span>
+            <button type="button" data-edit-cash="${c.id}" class="px-2 py-0.5 rounded bg-[#EFE7DA] text-[11px] font-semibold">Edit</button>
+            <button type="button" data-del-cash="${c.id}" class="px-2 py-0.5 rounded bg-red-50 text-red-700 text-[11px] font-semibold">Hapus</button>
+          </div>
         </div>`).join("") || `<p class="py-4 text-center text-[#7A6B60]">Belum ada mutasi kas.</p>`;
     }
 
@@ -1051,23 +1221,24 @@
       document.getElementById("cust-stat-max").textContent = String(maxStamps);
       const q = (custSearch.value || "").trim().toLowerCase();
       const filtered = customers.filter((c) => !q || String(c.name || "").toLowerCase().includes(q) || String(c.phone || c.id || "").toLowerCase().includes(q));
-      if (!filtered.length) { custTbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada pelanggan.</td></tr>`; return; }
-      custTbody.innerHTML = filtered.map((c) => {
-        const stamps = Number(c.stamps || 0), claims = Number(c.claims || 0), canClaim = stamps >= maxStamps;
-        return `
-          <tr data-cust-id="${c.id}">
-            <td class="px-4 py-3"><div class="font-semibold">${c.name || "Pelanggan"}</div><div class="text-xs text-[#6B5B50]">${c.phone || c.id}</div></td>
-            <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${canClaim ? "bg-emerald-100 text-emerald-800" : "bg-[#EFE7DA] text-[#4A3B32]"}">${stamps} / ${maxStamps}</span></td>
-            <td class="px-4 py-3 font-medium">${claims}x</td>
-            <td class="px-4 py-3 text-right space-x-1">
-              <button type="button" data-cact="plus" class="px-2.5 py-1 rounded-lg bg-[#5C4033] text-white text-xs font-semibold">+1</button>
-              <button type="button" data-cact="minus" class="px-2.5 py-1 rounded-lg bg-[#EFE7DA] text-xs font-semibold">-1</button>
-              <button type="button" data-cact="claim" ${canClaim ? "" : "disabled"} class="px-2.5 py-1 rounded-lg text-xs font-semibold ${canClaim ? "bg-emerald-700 text-white" : "bg-gray-100 text-gray-400"}">Klaim</button>
-              <button type="button" data-cact="qr" class="px-2.5 py-1 rounded-lg border border-[#D4CBB8] text-xs font-medium">QR</button>
-              <button type="button" data-cact="wa" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">WA</button>
-            </td>
-          </tr>`;
-      }).join("");
+      custTbody.innerHTML = filtered.length
+        ? filtered.map((c) => {
+          const stamps = Number(c.stamps || 0), claims = Number(c.claims || 0), canClaim = stamps >= maxStamps;
+          return `
+            <tr data-cust-id="${c.id}">
+              <td class="px-4 py-3"><div class="font-semibold">${c.name || "Pelanggan"}</div><div class="text-xs text-[#6B5B50]">${c.phone || c.id}</div></td>
+              <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${canClaim ? "bg-emerald-100 text-emerald-800" : "bg-[#EFE7DA] text-[#4A3B32]"}">${stamps} / ${maxStamps}</span></td>
+              <td class="px-4 py-3 font-medium">${claims}x</td>
+              <td class="px-4 py-3 text-right space-x-1">
+                <button type="button" data-cact="plus" class="px-2.5 py-1 rounded-lg bg-[#5C4033] text-white text-xs font-semibold">+1</button>
+                <button type="button" data-cact="minus" class="px-2.5 py-1 rounded-lg bg-[#EFE7DA] text-xs font-semibold">-1</button>
+                <button type="button" data-cact="claim" ${canClaim ? "" : "disabled"} class="px-2.5 py-1 rounded-lg text-xs font-semibold ${canClaim ? "bg-emerald-700 text-white" : "bg-gray-100 text-gray-400"}">Klaim</button>
+                <button type="button" data-cact="qr" class="px-2.5 py-1 rounded-lg border border-[#D4CBB8] text-xs font-medium">QR</button>
+                <button type="button" data-cact="wa" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">WA</button>
+              </td>
+            </tr>`;
+        }).join("")
+        : `<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada pelanggan.</td></tr>`;
     }
 
     async function startData() {
@@ -1110,6 +1281,7 @@
     document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => setActiveTab(b.dataset.tab)));
     document.querySelectorAll(".pos-mode-btn").forEach((b) => b.addEventListener("click", () => setOrderMode(b.dataset.mode)));
     document.querySelectorAll(".pay-choice-btn").forEach((b) => b.addEventListener("click", () => setPayChoice(b.dataset.payChoice)));
+    document.querySelectorAll(".settle-choice-btn").forEach((b) => b.addEventListener("click", () => setSettleChoice(b.dataset.settleChoice)));
     document.querySelectorAll(".hfilter-btn").forEach((b) => b.addEventListener("click", () => {
       historyFilter = b.dataset.hfilter;
       document.querySelectorAll(".hfilter-btn").forEach((x) => {
@@ -1167,17 +1339,14 @@
         await runTransaction(db, async (tx) => {
           const orderSnaps = await Promise.all(selectedIds.map((oid) => tx.get(doc(db, "open_orders", oid))));
           const ingSnaps = await Promise.all(needEntries.map(([ingId]) => tx.get(doc(db, "ingredients", ingId))));
-
           ingSnaps.forEach((snap, idx) => {
             if (!snap.exists()) return;
             const [ingId, usedQty] = needEntries[idx];
             tx.update(doc(db, "ingredients", ingId), { stockQty: Math.max(0, Number(snap.data().stockQty || 0) - usedQty), updatedAt: serverTimestamp() });
           });
-
           const mergedItems = [...extraCart];
           let mergedDiscount = Math.max(0, Number(posDiscountEl.value || 0));
           const mergedLabels = [];
-
           orderSnaps.forEach((snap, idx) => {
             if (!snap.exists()) return;
             const d = snap.data();
@@ -1186,7 +1355,6 @@
             for (const it of d.items || []) mergedItems.push(it);
             tx.delete(doc(db, "open_orders", selectedIds[idx]));
           });
-
           const subtotal = mergedItems.reduce((s, c) => s + Number(c.sellPrice || 0) * Number(c.qty || 0), 0);
           const totalCost = mergedItems.reduce((s, c) => s + Number(c.hppCost || 0) * Number(c.qty || 0), 0);
           const discount = Math.min(subtotal, mergedDiscount);
@@ -1197,13 +1365,16 @@
             tx.set(doc(collection(db, "open_orders")), { label: finalLabel, memberPhone: phoneId || "", items: mergedItems, subtotal, discount, total, totalCost, stockDeducted: true, status: "unpaid", outlet: OUTLET_ID, createdAt: serverTimestamp() });
           } else {
             const isCredit = mergePayMode === "credit";
-            tx.set(doc(collection(db, "sales")), {
+            const saleRef = doc(collection(db, "sales"));
+            const saleData = {
               txDate, orderType: "merged", label: finalLabel, items: mergedItems, subtotal, discount, total, totalCost, profit: total - totalCost,
               paymentMethod: isCredit ? "credit" : mergePayMode, paymentStatus: isCredit ? "unpaid" : "paid",
-              paidAmount: isCredit ? 0 : total, receivableAmount: isCredit ? total : 0, memberPhone: phoneId || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
-            });
-            if (!isCredit && total > 0) {
-              tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "pos_merge", method: mergePayMode, amount: total, note: `Gabung & bayar: ${finalLabel}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+              paidAmount: isCredit ? 0 : total, receivableAmount: isCredit ? total : 0, memberPhone: phoneId || "", stockDeducted: true, stampAwarded: false, outlet: OUTLET_ID, createdAt: serverTimestamp()
+            };
+            tx.set(saleRef, saleData);
+            if (!isCredit) {
+              if (total > 0) tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "pos_merge", method: mergePayMode, amount: total, note: `Gabung & bayar: ${finalLabel}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+              await awardStampInTx(tx, { saleRef, saleData });
             }
           }
         });
@@ -1216,6 +1387,7 @@
       const cartSnapshot = cart.map((c) => ({ ...c }));
       if (orderMode === "direct" && posMethodEl.value === "cash" && t.paid < t.total) return showToast("Uang diterima kurang dari total.");
 
+      let stampGiven = false;
       await runTransaction(db, async (tx) => {
         await deductIngredientsInTx(tx, cartSnapshot);
         if (orderMode === "order") {
@@ -1228,24 +1400,23 @@
         }
         const isCredit = orderMode === "credit";
         const method = isCredit ? "credit" : posMethodEl.value;
-        tx.set(doc(collection(db, "sales")), {
+        const saleRef = doc(collection(db, "sales"));
+        const saleData = {
           txDate, orderType: isCredit ? "credit" : "direct", label: label || "", items: cartSnapshot, subtotal: t.subtotal, discount: t.discount, total: t.total, totalCost: t.totalCost, profit: t.profit,
           paymentMethod: method, paymentStatus: isCredit ? "unpaid" : "paid", paidAmount: isCredit ? 0 : t.total, receivableAmount: isCredit ? t.total : 0,
-          memberPhone: phoneId || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
-        });
-        if (!isCredit && t.total > 0) {
-          tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "pos_direct", method, amount: t.total, note: label ? `Penjualan: ${label}` : "Penjualan kasir langsung", txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+          memberPhone: phoneId || "", stockDeducted: true, stampAwarded: false, outlet: OUTLET_ID, createdAt: serverTimestamp()
+        };
+        tx.set(saleRef, saleData);
+        if (!isCredit) {
+          if (t.total > 0) tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "pos_direct", method, amount: t.total, note: label ? `Penjualan: ${label}` : "Penjualan kasir langsung", txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+          if (document.getElementById("pos-auto-stamp").checked) {
+            stampGiven = await awardStampInTx(tx, { saleRef, saleData });
+          }
         }
       });
 
-      const member = findCustomer(phoneId);
-      if (orderMode === "direct" && member && document.getElementById("pos-auto-stamp").checked && t.total >= MIN_STAMP_AMOUNT) {
-        await updateDoc(doc(db, "customers", member.id), { stamps: increment(1), updatedAt: serverTimestamp() });
-        await writeCustomerLog(member.id, "STAMP_ADD", `+1 stempel otomatis POS (${fmtRp(t.total)})`);
-      }
-
       cart = []; posDiscountEl.value = "0"; posPaidEl.value = "0"; document.getElementById("pos-label").value = ""; document.getElementById("pos-phone").value = ""; renderCart();
-      showToast(orderMode === "order" ? "Pesanan disimpan & stok terpotong." : orderMode === "credit" ? "Piutang dicatat & stok terpotong." : "Transaksi lunas & stok terpotong.");
+      showToast(stampGiven ? "Lunas, stok terpotong & +1 stempel member." : (orderMode === "order" ? "Pesanan disimpan & stok terpotong." : orderMode === "credit" ? "Piutang dicatat & stok terpotong." : "Transaksi lunas & stok terpotong."));
     });
 
     ordersTbody.addEventListener("click", async (e) => {
@@ -1260,9 +1431,9 @@
         document.getElementById("pay-order-id").value = oid;
         document.getElementById("pay-order-label").textContent = ord.label || "Pesanan";
         document.getElementById("pay-order-total").textContent = fmtRp(ord.total || 0);
+        document.getElementById("pay-order-phone").value = ord.memberPhone || "";
         setPayChoice("cash");
-        orderPayModal.classList.remove("hidden");
-        orderPayModal.classList.add("flex");
+        orderPayModal.classList.remove("hidden"); orderPayModal.classList.add("flex");
       } else if (creditBtn) {
         const oid = creditBtn.dataset.creditOrder;
         const txDate = todayStr();
@@ -1275,11 +1446,11 @@
           tx.set(doc(collection(db, "sales")), {
             txDate, orderType: "order_credit", label: d.label || "", items: d.items || [], subtotal: Number(d.subtotal || 0), discount: Number(d.discount || 0),
             total, totalCost: Number(d.totalCost || 0), profit: total - Number(d.totalCost || 0),
-            paymentMethod: "credit", paymentStatus: "unpaid", paidAmount: 0, receivableAmount: total, memberPhone: d.memberPhone || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
+            paymentMethod: "credit", paymentStatus: "unpaid", paidAmount: 0, receivableAmount: total, memberPhone: d.memberPhone || "", stockDeducted: true, stampAwarded: false, outlet: OUTLET_ID, createdAt: serverTimestamp()
           });
           tx.delete(ref);
         });
-        showToast("Pesanan dipindahkan ke Piutang.");
+        showToast("Pesanan dipindahkan ke Piutang (belum dapat stempel).");
       } else if (cancelBtn && confirm("Batalkan pesanan & kembalikan stok bahan?")) {
         const oid = cancelBtn.dataset.cancelOrder;
         await runTransaction(db, async (tx) => {
@@ -1294,43 +1465,73 @@
       }
     });
 
-    orderPayCancel.addEventListener("click", () => {
-      orderPayModal.classList.add("hidden");
-      orderPayModal.classList.remove("flex");
-    });
+    orderPayCancel.addEventListener("click", () => { orderPayModal.classList.add("hidden"); orderPayModal.classList.remove("flex"); });
 
     orderPayForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const oid = document.getElementById("pay-order-id").value;
+      const phoneInput = digitsOnly(document.getElementById("pay-order-phone").value.trim());
       const txDate = todayStr();
+      let stampGiven = false;
+
       await runTransaction(db, async (tx) => {
         const ref = doc(db, "open_orders", oid);
         const snap = await tx.get(ref);
         if (!snap.exists()) return;
         const d = snap.data();
         const total = Number(d.total || 0);
-        tx.set(doc(collection(db, "sales")), {
+        const memberPhone = phoneInput || d.memberPhone || "";
+        const saleRef = doc(collection(db, "sales"));
+        const saleData = {
           txDate, orderType: "order_paid", label: d.label || "", items: d.items || [], subtotal: Number(d.subtotal || 0), discount: Number(d.discount || 0),
           total, totalCost: Number(d.totalCost || 0), profit: total - Number(d.totalCost || 0),
-          paymentMethod: payChoice, paymentStatus: "paid", paidAmount: total, receivableAmount: 0, memberPhone: d.memberPhone || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
-        });
-        if (total > 0) {
-          tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "order_settlement", method: payChoice, amount: total, note: `Pelunasan pesanan: ${d.label || oid}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
-        }
+          paymentMethod: payChoice, paymentStatus: "paid", paidAmount: total, receivableAmount: 0, memberPhone, stockDeducted: true, stampAwarded: false, outlet: OUTLET_ID, createdAt: serverTimestamp()
+        };
+        tx.set(saleRef, saleData);
+        if (total > 0) tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "order_settlement", method: payChoice, amount: total, note: `Pelunasan pesanan: ${d.label || oid}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+        stampGiven = await awardStampInTx(tx, { saleRef, saleData });
         tx.delete(ref);
       });
-      orderPayModal.classList.add("hidden");
-      orderPayModal.classList.remove("flex");
-      showToast(`Pesanan dibayar (${payChoice === "non_cash" ? "Non Tunai" : "Cash"}).`);
+      orderPayModal.classList.add("hidden"); orderPayModal.classList.remove("flex");
+      showToast(stampGiven ? "Pesanan lunas & +1 stempel member." : "Pesanan lunas.");
     });
 
-    historyTbody.addEventListener("click", async (e) => {
-      const btn = e.target.closest("[data-settle-sale]");
-      if (!btn) return;
-      const saleId = btn.dataset.settleSale;
-      const isNonCash = confirm("Klik OK untuk pelunasan NON TUNAI, atau Cancel untuk CASH.");
-      const method = isNonCash ? "non_cash" : "cash";
+    historyTbody.addEventListener("click", (e) => {
+      const settleBtn = e.target.closest("[data-settle-sale]");
+      const editBtn = e.target.closest("[data-edit-sale]");
+      const delBtn = e.target.closest("[data-del-sale]");
+
+      if (settleBtn) {
+        const sale = sales.find((s) => s.id === settleBtn.dataset.settleSale);
+        if (!sale) return;
+        document.getElementById("settle-credit-id").value = sale.id;
+        document.getElementById("settle-credit-label").textContent = sale.label || sale.id;
+        document.getElementById("settle-credit-amount").textContent = fmtRp(sale.receivableAmount ?? sale.total ?? 0);
+        document.getElementById("settle-credit-phone").value = sale.memberPhone || "";
+        setSettleChoice("cash");
+        settleCreditModal.classList.remove("hidden"); settleCreditModal.classList.add("flex");
+      } else if (editBtn) {
+        const sale = sales.find((s) => s.id === editBtn.dataset.editSale);
+        if (!sale) return;
+        document.getElementById("edit-sale-id").value = sale.id;
+        document.getElementById("edit-sale-label").value = sale.label || "";
+        document.getElementById("edit-sale-method").value = sale.paymentMethod || "cash";
+        document.getElementById("edit-sale-status").value = sale.paymentStatus || "paid";
+        document.getElementById("edit-sale-total").value = Number(sale.total || 0);
+        saleEditModal.classList.remove("hidden"); saleEditModal.classList.add("flex");
+      } else if (delBtn && confirm("Hapus transaksi penjualan ini dari laporan?")) {
+        deleteDoc(doc(db, "sales", delBtn.dataset.delSale)).then(() => showToast("Transaksi dihapus."));
+      }
+    });
+
+    settleCreditCancel.addEventListener("click", () => { settleCreditModal.classList.add("hidden"); settleCreditModal.classList.remove("flex"); });
+
+    settleCreditForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saleId = document.getElementById("settle-credit-id").value;
+      const phoneInput = digitsOnly(document.getElementById("settle-credit-phone").value.trim());
       const txDate = todayStr();
+      let stampGiven = false;
 
       await runTransaction(db, async (tx) => {
         const ref = doc(db, "sales", saleId);
@@ -1339,12 +1540,33 @@
         const d = snap.data();
         if (d.paymentStatus === "paid") return;
         const amt = Number(d.receivableAmount ?? d.total ?? 0);
-        tx.update(ref, { paymentStatus: "paid", paymentMethod: method, paidAmount: amt, receivableAmount: 0, settledAt: serverTimestamp() });
-        if (amt > 0) {
-          tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "credit_settlement", method, amount: amt, note: `Pelunasan piutang: ${d.label || saleId}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
-        }
+        const memberPhone = phoneInput || d.memberPhone || "";
+        const updatedSale = { ...d, memberPhone, paymentStatus: "paid", paymentMethod: settleChoice, paidAmount: amt, receivableAmount: 0 };
+        tx.update(ref, { memberPhone, paymentStatus: "paid", paymentMethod: settleChoice, paidAmount: amt, receivableAmount: 0, settledAt: serverTimestamp() });
+        if (amt > 0) tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "credit_settlement", method: settleChoice, amount: amt, note: `Pelunasan piutang: ${d.label || saleId}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+        stampGiven = await awardStampInTx(tx, { saleRef: ref, saleData: updatedSale });
       });
-      showToast("Piutang berhasil dilunasi.");
+      settleCreditModal.classList.add("hidden"); settleCreditModal.classList.remove("flex");
+      showToast(stampGiven ? "Piutang lunas & +1 stempel member." : "Piutang berhasil dilunasi.");
+    });
+
+    saleEditCancel.addEventListener("click", () => { saleEditModal.classList.add("hidden"); saleEditModal.classList.remove("flex"); });
+
+    saleEditForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("edit-sale-id").value;
+      const label = document.getElementById("edit-sale-label").value.trim();
+      const paymentMethod = document.getElementById("edit-sale-method").value;
+      const paymentStatus = document.getElementById("edit-sale-status").value;
+      const total = Math.max(0, Number(document.getElementById("edit-sale-total").value || 0));
+      const existing = sales.find((s) => s.id === id);
+      const totalCost = Number(existing?.totalCost || 0);
+      await updateDoc(doc(db, "sales", id), {
+        label, paymentMethod, paymentStatus, total, profit: total - totalCost,
+        paidAmount: paymentStatus === "paid" ? total : 0, receivableAmount: paymentStatus === "paid" ? 0 : total, updatedAt: serverTimestamp()
+      });
+      saleEditModal.classList.add("hidden"); saleEditModal.classList.remove("flex");
+      showToast("Transaksi diperbarui.");
     });
 
     cashForm.addEventListener("submit", async (e) => {
@@ -1355,22 +1577,94 @@
       const note = document.getElementById("cash-note").value.trim();
       if (!amount || !note) return;
       await addDoc(collection(db, "cash_movements"), { type, source: "manual", method, amount, note, txDate: todayStr(), outlet: OUTLET_ID, createdAt: serverTimestamp() });
-      cashForm.reset();
-      showToast("Mutasi kas tersimpan.");
+      cashForm.reset(); showToast("Mutasi kas tersimpan.");
+    });
+
+    cashList.addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit-cash]"), delBtn = e.target.closest("[data-del-cash]");
+      if (editBtn) {
+        const item = cashMovements.find((c) => c.id === editBtn.dataset.editCash);
+        if (!item) return;
+        document.getElementById("edit-cash-id").value = item.id;
+        document.getElementById("edit-cash-type").value = item.type || "out";
+        document.getElementById("edit-cash-method").value = item.method || "cash";
+        document.getElementById("edit-cash-amount").value = Number(item.amount || 0);
+        document.getElementById("edit-cash-note").value = item.note || "";
+        cashEditModal.classList.remove("hidden"); cashEditModal.classList.add("flex");
+      } else if (delBtn && confirm("Hapus mutasi kas ini?")) {
+        deleteDoc(doc(db, "cash_movements", delBtn.dataset.delCash)).then(() => showToast("Mutasi kas dihapus."));
+      }
+    });
+
+    cashEditCancel.addEventListener("click", () => { cashEditModal.classList.add("hidden"); cashEditModal.classList.remove("flex"); });
+
+    cashEditForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("edit-cash-id").value;
+      const type = document.getElementById("edit-cash-type").value;
+      const method = document.getElementById("edit-cash-method").value;
+      const amount = Math.max(0, Number(document.getElementById("edit-cash-amount").value || 0));
+      const note = document.getElementById("edit-cash-note").value.trim();
+      await updateDoc(doc(db, "cash_movements", id), { type, method, amount, note, updatedAt: serverTimestamp() });
+      cashEditModal.classList.add("hidden"); cashEditModal.classList.remove("flex");
+      showToast("Mutasi kas diperbarui.");
+    });
+
+    document.getElementById("rep-dl-sales").addEventListener("click", () => {
+      const mStr = repMonth.value || monthStr();
+      const rows = sales.filter((s) => String(s.txDate || "").startsWith(mStr)).map((s) => [
+        s.txDate || "", s.label || "", s.memberPhone || "", s.paymentMethod || "", s.paymentStatus || "",
+        Number(s.total || 0), Number(s.profit || 0), (s.items || []).map((i) => `${i.qty}x ${i.name}`).join(" | ")
+      ]);
+      downloadCsv(`penjualan-${mStr}.csv`, ["Tanggal", "Label", "NoWA", "Metode", "Status", "Total", "Profit", "Item"], rows);
+    });
+
+    document.getElementById("rep-dl-cash").addEventListener("click", () => {
+      const mStr = repMonth.value || monthStr();
+      const rows = cashMovements.filter((c) => String(c.txDate || "").startsWith(mStr)).map((c) => [
+        c.txDate || "", c.type || "", c.method || "", Number(c.amount || 0), c.note || ""
+      ]);
+      downloadCsv(`arus-kas-${mStr}.csv`, ["Tanggal", "Tipe", "Metode", "Nominal", "Catatan"], rows);
+    });
+
+    document.getElementById("rep-dl-summary").addEventListener("click", () => {
+      const mStr = repMonth.value || monthStr(), dStr = repDate.value || todayStr();
+      const paidSales = sales.filter((s) => s.paymentStatus === "paid");
+      const omsetHari = paidSales.filter((s) => s.txDate === dStr).reduce((a, b) => a + Number(b.total || 0), 0);
+      const blnSales = paidSales.filter((s) => String(s.txDate || "").startsWith(mStr));
+      const omsetBln = blnSales.reduce((a, b) => a + Number(b.total || 0), 0);
+      const profitBln = blnSales.reduce((a, b) => a + Number(b.profit || 0), 0);
+      const piutang = sales.filter((s) => s.paymentStatus !== "paid").reduce((a, b) => a + Number(b.receivableAmount ?? b.total ?? 0), 0);
+      const kasIn = cashMovements.filter((c) => c.type === "in").reduce((a, b) => a + Number(b.amount || 0), 0);
+      const kasOut = cashMovements.filter((c) => c.type === "out").reduce((a, b) => a + Number(b.amount || 0), 0);
+      downloadCsv(`rekap-${mStr}.csv`, ["Metrik", "Nilai"], [
+        ["Tanggal Dipilih", dStr], ["Bulan Dipilih", mStr], ["Omset Harian (Lunas)", omsetHari],
+        ["Omset Bulanan (Lunas)", omsetBln], ["Profit Bulanan (Lunas)", profitBln], ["Piutang Aktif", piutang],
+        ["Kas Masuk", kasIn], ["Kas Keluar", kasOut], ["Saldo Kas Bersih", kasIn - kasOut]
+      ]);
+    });
+
+    document.getElementById("rep-reset-btn").addEventListener("click", async () => {
+      if (!confirm("Reset semua data laporan (penjualan & arus kas)? Tindakan ini tidak bisa dibatalkan.")) return;
+      if (prompt("Ketik RESET untuk mengonfirmasi:") !== "RESET") return showToast("Reset dibatalkan.");
+      const refs = [...sales.map((s) => doc(db, "sales", s.id)), ...cashMovements.map((c) => doc(db, "cash_movements", c.id))];
+      for (let i = 0; i < refs.length; i += 400) {
+        const batch = writeBatch(db);
+        refs.slice(i, i + 400).forEach((r) => batch.delete(r));
+        await batch.commit();
+      }
+      showToast("Laporan berhasil direset.");
     });
 
     ingTbody.addEventListener("click", (e) => {
-      const restockBtn = e.target.closest("[data-restock-ing]");
-      const editBtn = e.target.closest("[data-edit-ing]");
+      const restockBtn = e.target.closest("[data-restock-ing]"), editBtn = e.target.closest("[data-edit-ing]");
       if (restockBtn) {
         const ing = ingredients.find((i) => i.id === restockBtn.dataset.restockIng);
         if (!ing) return;
         document.getElementById("restock-ing-id").value = ing.id;
         document.getElementById("restock-ing-info").textContent = `${ing.name} • Stok saat ini: ${Number(ing.stockQty || 0)} ${ing.unit || ""}`;
-        document.getElementById("restock-qty").value = "";
-        document.getElementById("restock-cost").value = "";
-        ingRestockModal.classList.remove("hidden");
-        ingRestockModal.classList.add("flex");
+        document.getElementById("restock-qty").value = ""; document.getElementById("restock-cost").value = "";
+        ingRestockModal.classList.remove("hidden"); ingRestockModal.classList.add("flex");
       } else if (editBtn) {
         const ing = ingredients.find((i) => i.id === editBtn.dataset.editIng);
         if (!ing) return;
@@ -1379,16 +1673,11 @@
         document.getElementById("edit-ing-unit").value = ing.unit || "";
         document.getElementById("edit-ing-stock").value = Number(ing.stockQty || 0);
         document.getElementById("edit-ing-cost").value = Number(ing.avgCost || 0);
-        ingEditModal.classList.remove("hidden");
-        ingEditModal.classList.add("flex");
+        ingEditModal.classList.remove("hidden"); ingEditModal.classList.add("flex");
       }
     });
 
-    ingRestockCancel.addEventListener("click", () => {
-      ingRestockModal.classList.add("hidden");
-      ingRestockModal.classList.remove("flex");
-    });
-
+    ingRestockCancel.addEventListener("click", () => { ingRestockModal.classList.add("hidden"); ingRestockModal.classList.remove("flex"); });
     ingRestockForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("restock-ing-id").value;
@@ -1399,34 +1688,23 @@
       await runTransaction(db, async (tx) => {
         const snap = await tx.get(ref);
         if (!snap.exists()) return;
-        const d = snap.data();
-        const curQty = Number(d.stockQty || 0);
-        const curAvg = Number(d.avgCost || 0);
-        const nextQty = curQty + addQty;
+        const d = snap.data(), curQty = Number(d.stockQty || 0), curAvg = Number(d.avgCost || 0), nextQty = curQty + addQty;
         const nextAvg = nextQty > 0 ? ((curQty * curAvg) + addCost) / nextQty : addCost / addQty;
         tx.update(ref, { stockQty: nextQty, avgCost: nextAvg, updatedAt: serverTimestamp() });
       });
-      ingRestockModal.classList.add("hidden");
-      ingRestockModal.classList.remove("flex");
-      showToast(`Stok berhasil ditambahkan (+${addQty}).`);
+      ingRestockModal.classList.add("hidden"); ingRestockModal.classList.remove("flex");
+      showToast(`Stok ditambahkan (+${addQty}).`);
     });
 
-    ingEditCancel.addEventListener("click", () => {
-      ingEditModal.classList.add("hidden");
-      ingEditModal.classList.remove("flex");
-    });
-
+    ingEditCancel.addEventListener("click", () => { ingEditModal.classList.add("hidden"); ingEditModal.classList.remove("flex"); });
     ingEditForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("edit-ing-id").value;
-      const name = document.getElementById("edit-ing-name").value.trim();
-      const unit = document.getElementById("edit-ing-unit").value.trim();
+      const name = document.getElementById("edit-ing-name").value.trim(), unit = document.getElementById("edit-ing-unit").value.trim();
       const stockQty = Math.max(0, Number(document.getElementById("edit-ing-stock").value || 0));
       const avgCost = Math.max(0, Number(document.getElementById("edit-ing-cost").value || 0));
-      if (!id || !name || !unit) return;
       await updateDoc(doc(db, "ingredients", id), { name, unit, stockQty, avgCost, updatedAt: serverTimestamp() });
-      ingEditModal.classList.add("hidden");
-      ingEditModal.classList.remove("flex");
+      ingEditModal.classList.add("hidden"); ingEditModal.classList.remove("flex");
       showToast(`Bahan "${name}" diperbarui.`);
     });
 
@@ -1458,8 +1736,7 @@
         const ref = doc(db, "ingredients", existing.id);
         await runTransaction(db, async (tx) => {
           const snap = await tx.get(ref);
-          const curQty = Number(snap.data()?.stockQty || 0), curAvg = Number(snap.data()?.avgCost || 0);
-          const nextQty = curQty + qty;
+          const curQty = Number(snap.data()?.stockQty || 0), curAvg = Number(snap.data()?.avgCost || 0), nextQty = curQty + qty;
           const nextAvg = nextQty > 0 ? ((curQty * curAvg) + totalCost) / nextQty : unitPrice;
           tx.update(ref, { stockQty: nextQty, avgCost: nextAvg, unit, updatedAt: serverTimestamp() });
         });
