@@ -13,6 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Kasir Tikum" />
   <link rel="apple-touch-icon" href="./icon/icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 </head>
 <body class="min-h-screen bg-[#FDFADF] text-[#2B1E18]">
   <!-- PIN Gate -->
@@ -184,12 +185,111 @@
         </div>
       </section>
 
-      <!-- Placeholder Tab Lain (akan diisi di Tahap 2-4) -->
+      <!-- 3. PRODUK -->
+      <section id="tab-products" class="tab-panel hidden space-y-5">
+        <form id="product-form" class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-[#2B1E18]">Tambah / Input Produk Manual</h2>
+            <span class="text-xs text-[#6B5B50]">Untuk produk berbasis resep, gunakan tab Hitung HPP</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="prod-name" type="text" required placeholder="Nama produk" class="sm:col-span-2 rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+            <input id="prod-cost" type="number" min="0" step="500" required placeholder="Harga beli / HPP (Rp)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+            <input id="prod-price" type="number" min="0" step="500" required placeholder="Harga jual (Rp)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="rounded-xl bg-[#5C4033] hover:bg-[#463026] text-white text-sm font-semibold px-5 py-2">
+              + Simpan Produk
+            </button>
+          </div>
+        </form>
+
+        <div class="bg-white rounded-2xl border border-[#E2DACB] shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-[#EFEAE0] flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">Katalog Produk & Profit</h2>
+            <input id="prod-search" type="search" placeholder="Cari produk..." class="rounded-lg border border-[#D4CBB8] px-3 py-1.5 text-xs w-56" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-[#F7F3EA] text-[#5C4033] text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">Produk</th>
+                  <th class="px-4 py-3">Harga Beli / HPP</th>
+                  <th class="px-4 py-3">Harga Jual</th>
+                  <th class="px-4 py-3">Profit</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="products-tbody" class="divide-y divide-[#EFEAE0]">
+                <tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Memuat produk...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PELANGGAN (SINKRON LOYALTY CARD) -->
+      <section id="tab-customers" class="tab-panel hidden space-y-5">
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm">
+            <p class="text-xs text-[#6B5B50]">Total Member (Loyalty Card)</p>
+            <p id="cust-stat-members" class="text-2xl font-bold mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm">
+            <p class="text-xs text-[#6B5B50]">Total Stempel Aktif</p>
+            <p id="cust-stat-stamps" class="text-2xl font-bold mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs text-[#6B5B50]">Target Reward</p>
+              <p id="cust-stat-max" class="text-2xl font-bold mt-1">10</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="cust-max-input" type="number" min="1" max="50" value="10" class="w-16 rounded-lg border border-[#D4CBB8] px-2 py-1.5 text-sm text-center" />
+              <button id="cust-save-max" type="button" class="px-3 py-1.5 rounded-lg bg-[#5C4033] text-white text-xs font-semibold">Simpan</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <form id="cust-add-form" class="lg:col-span-2 bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-3">
+            <h2 class="text-sm font-bold text-[#2B1E18]">Tambah Member Baru</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="cust-phone" type="tel" required placeholder="No. HP (cth: 082347034144)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+              <input id="cust-name" type="text" required placeholder="Nama Pelanggan" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+              <button type="submit" class="rounded-xl bg-[#5C4033] hover:bg-[#463026] text-white text-sm font-semibold py-2 px-4">+ Tambah Member</button>
+            </div>
+          </form>
+
+          <div class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-3">
+            <h2 class="text-sm font-bold text-[#2B1E18]">Cari Member</h2>
+            <input id="cust-search" type="search" placeholder="Ketik nama atau no. HP..." class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+          </div>
+        </section>
+
+        <div class="bg-white rounded-2xl border border-[#E2DACB] shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-[#F7F3EA] text-[#5C4033] text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">Pelanggan</th>
+                  <th class="px-4 py-3">Stempel</th>
+                  <th class="px-4 py-3">Klaim</th>
+                  <th class="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="customers-tbody" class="divide-y divide-[#EFEAE0]">
+                <tr><td colspan="4" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Memuat pelanggan...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Placeholder Tab Tahap 3 & 4 -->
       <section id="tab-cashier" class="tab-panel hidden bg-white rounded-2xl p-6 border border-[#E2DACB] text-sm text-[#6B5B50]">
         Modul Kasir (Bayar Langsung, Buat Pesanan, Piutang, Gabung Pesanan & Diskon) akan diaktifkan di Tahap 3.
-      </section>
-      <section id="tab-products" class="tab-panel hidden bg-white rounded-2xl p-6 border border-[#E2DACB] text-sm text-[#6B5B50]">
-        Modul Produk (harga beli/HPP, harga jual, profit) akan diaktifkan di Tahap 2.
       </section>
       <section id="tab-orders" class="tab-panel hidden bg-white rounded-2xl p-6 border border-[#E2DACB] text-sm text-[#6B5B50]">
         Modul Daftar Pesanan (pesanan belum bayar) akan diaktifkan di Tahap 3.
@@ -197,26 +297,44 @@
       <section id="tab-history" class="tab-panel hidden bg-white rounded-2xl p-6 border border-[#E2DACB] text-sm text-[#6B5B50]">
         Modul Riwayat Penjualan (lunas tunai/non-tunai & piutang) akan diaktifkan di Tahap 4.
       </section>
-      <section id="tab-customers" class="tab-panel hidden bg-white rounded-2xl p-6 border border-[#E2DACB] text-sm text-[#6B5B50]">
-        Modul Pelanggan (sinkronisasi Loyalty Card) akan diaktifkan di Tahap 2.
-      </section>
       <section id="tab-reports" class="tab-panel hidden bg-white rounded-2xl p-6 border border-[#E2DACB] text-sm text-[#6B5B50]">
         Modul Laporan (Transaksi, Omset Harian/Bulanan, Produk Terlaris, Arus Kas) akan diaktifkan di Tahap 4.
       </section>
     </main>
   </div>
 
+  <!-- Modal QR Member -->
+  <div id="qr-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-xl">
+      <div>
+        <h3 id="qr-name" class="font-bold text-base"></h3>
+        <p id="qr-phone" class="text-xs text-[#6B5B50]"></p>
+      </div>
+      <div class="flex flex-col items-center justify-center">
+        <canvas id="qr-canvas" class="hidden"></canvas>
+        <img id="qr-fallback" alt="QR Member" class="hidden w-48 h-48 mx-auto rounded-xl border border-[#E2DACB]" />
+      </div>
+      <button id="qr-close" type="button" class="w-full rounded-xl bg-[#3D2B22] text-white text-sm font-semibold py-2">Tutup</button>
+    </div>
+  </div>
+
   <script type="module">
     import { ensureAuth, db } from "./js/firebase.js";
+    import { openCustomerWhatsApp, normalizeWaPhone } from "./js/wa-share.js";
     import {
       collection,
       doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
       addDoc,
       runTransaction,
       onSnapshot,
-      serverTimestamp
+      serverTimestamp,
+      increment
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    const CARD_PORTAL_URL = "https://titikkumpulcoffee-afk.github.io/loyaltycard.tikum/index.html";
     const SESSION_KEY = "tikum_pos_session_v1";
     const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
     const CASHIER_PIN = "1234";
@@ -224,6 +342,7 @@
 
     const fmtRp = (n) => "Rp" + Math.round(Number(n || 0)).toLocaleString("id-ID");
     const todayStr = () => new Date().toISOString().slice(0, 10);
+    const digitsOnly = (raw) => Array.from(String(raw || "")).filter((ch) => ch >= "0" && ch <= "9").join("");
 
     const pinGate = document.getElementById("pin-gate");
     const pinForm = document.getElementById("pin-form");
@@ -243,8 +362,27 @@
     const hppNameInput = document.getElementById("hpp-product-name");
     const hppSellInput = document.getElementById("hpp-sell-price");
 
+    const prodForm = document.getElementById("product-form");
+    const prodSearch = document.getElementById("prod-search");
+    const prodTbody = document.getElementById("products-tbody");
+
+    const custAddForm = document.getElementById("cust-add-form");
+    const custSearch = document.getElementById("cust-search");
+    const custTbody = document.getElementById("customers-tbody");
+    const custSaveMax = document.getElementById("cust-save-max");
+    const custMaxInput = document.getElementById("cust-max-input");
+
+    const qrModal = document.getElementById("qr-modal");
+    const qrClose = document.getElementById("qr-close");
+
     let ingredients = [];
-    let unsubIngredients = null;
+    let products = [];
+    let customers = [];
+    let maxStamps = 10;
+    let unsubIng = null;
+    let unsubProd = null;
+    let unsubCust = null;
+    let unsubSettings = null;
     let toastTimer = null;
 
     function showToast(msg) {
@@ -345,8 +483,7 @@
         const sel = r.querySelector(".hpp-ing-select");
         const qty = Number(r.querySelector(".hpp-qty-input").value || 0);
         const opt = sel.options[sel.selectedIndex];
-        const cost = Number(opt?.dataset?.cost || 0);
-        totalCost += cost * qty;
+        totalCost += Number(opt?.dataset?.cost || 0) * qty;
       }
       const sell = Number(hppSellInput.value || 0);
       const profit = sell - totalCost;
@@ -360,15 +497,117 @@
       document.getElementById("hpp-preview-margin").textContent = `${margin}%`;
     }
 
+    function renderProducts() {
+      const q = (prodSearch.value || "").trim().toLowerCase();
+      const filtered = products.filter((p) => !q || String(p.name || "").toLowerCase().includes(q));
+      if (!filtered.length) {
+        prodTbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada produk.</td></tr>`;
+        return;
+      }
+      prodTbody.innerHTML = filtered.map((p) => {
+        const cost = Number(p.hppCost || 0);
+        const sell = Number(p.sellPrice || 0);
+        const profit = sell - cost;
+        const margin = sell > 0 ? ((profit / sell) * 100).toFixed(0) : "0";
+        const active = p.active !== false;
+        return `
+          <tr>
+            <td class="px-4 py-3">
+              <div class="font-semibold">${p.name}</div>
+              <div class="text-[11px] text-[#6B5B50]">${(p.recipe || []).length ? `${p.recipe.length} bahan resep` : "Manual"}</div>
+            </td>
+            <td class="px-4 py-3">${fmtRp(cost)}</td>
+            <td class="px-4 py-3 font-medium">${fmtRp(sell)}</td>
+            <td class="px-4 py-3 font-bold ${profit >= 0 ? "text-emerald-700" : "text-red-700"}">${fmtRp(profit)} (${margin}%)</td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${active ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-500"}">
+                ${active ? "Aktif" : "Nonaktif"}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-right space-x-1">
+              <button type="button" data-toggle-prod="${p.id}" data-active="${active}" class="px-2.5 py-1 rounded-lg bg-[#EFE7DA] text-xs font-semibold">${active ? "Nonaktifkan" : "Aktifkan"}</button>
+              <button type="button" data-del-prod="${p.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Hapus</button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderCustomers() {
+      document.getElementById("cust-stat-members").textContent = String(customers.length);
+      document.getElementById("cust-stat-stamps").textContent = String(customers.reduce((s, c) => s + Number(c.stamps || 0), 0));
+      document.getElementById("cust-stat-max").textContent = String(maxStamps);
+
+      const q = (custSearch.value || "").trim().toLowerCase();
+      const filtered = customers.filter((c) => {
+        if (!q) return true;
+        return String(c.name || "").toLowerCase().includes(q) || String(c.phone || c.id || "").toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        custTbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada pelanggan.</td></tr>`;
+        return;
+      }
+
+      custTbody.innerHTML = filtered.map((c) => {
+        const stamps = Number(c.stamps || 0);
+        const claims = Number(c.claims || 0);
+        const canClaim = stamps >= maxStamps;
+        return `
+          <tr data-cust-id="${c.id}">
+            <td class="px-4 py-3">
+              <div class="font-semibold">${c.name || "Pelanggan"}</div>
+              <div class="text-xs text-[#6B5B50]">${c.phone || c.id}</div>
+            </td>
+            <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${canClaim ? "bg-emerald-100 text-emerald-800" : "bg-[#EFE7DA] text-[#4A3B32]"}">${stamps} / ${maxStamps}</span></td>
+            <td class="px-4 py-3 font-medium">${claims}x</td>
+            <td class="px-4 py-3 text-right space-x-1">
+              <button type="button" data-cact="plus" class="px-2.5 py-1 rounded-lg bg-[#5C4033] text-white text-xs font-semibold">+1</button>
+              <button type="button" data-cact="minus" class="px-2.5 py-1 rounded-lg bg-[#EFE7DA] text-xs font-semibold">-1</button>
+              <button type="button" data-cact="claim" ${canClaim ? "" : "disabled"} class="px-2.5 py-1 rounded-lg text-xs font-semibold ${canClaim ? "bg-emerald-700 text-white" : "bg-gray-100 text-gray-400"}">Klaim</button>
+              <button type="button" data-cact="qr" class="px-2.5 py-1 rounded-lg border border-[#D4CBB8] text-xs font-medium">QR</button>
+              <button type="button" data-cact="wa" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">WA</button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    async function writeCustomerLog(phoneId, type, note) {
+      await addDoc(collection(db, "customers", phoneId, "logs"), {
+        type,
+        note,
+        createdAt: serverTimestamp()
+      });
+    }
+
     async function startData() {
       await ensureAuth();
-      if (unsubIngredients) unsubIngredients();
-      unsubIngredients = onSnapshot(collection(db, "ingredients"), (snap) => {
-        ingredients = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "id"));
+      if (unsubIng) unsubIng();
+      if (unsubProd) unsubProd();
+      if (unsubCust) unsubCust();
+      if (unsubSettings) unsubSettings();
+
+      unsubSettings = onSnapshot(doc(db, "settings", "loyalty"), (snap) => {
+        if (snap.exists()) {
+          maxStamps = Math.max(1, Number(snap.data().maxStamps || 10));
+          custMaxInput.value = String(maxStamps);
+          renderCustomers();
+        }
+      });
+
+      unsubIng = onSnapshot(collection(db, "ingredients"), (snap) => {
+        ingredients = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "id"));
         renderIngredients();
         refreshRecipeSelects();
+      });
+
+      unsubProd = onSnapshot(collection(db, "products"), (snap) => {
+        products = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "id"));
+        renderProducts();
+      });
+
+      unsubCust = onSnapshot(collection(db, "customers"), (snap) => {
+        customers = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "id"));
+        renderCustomers();
       });
     }
 
@@ -384,6 +623,8 @@
     document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => setActiveTab(b.dataset.tab)));
     hppAddRowBtn.addEventListener("click", () => createRecipeRow());
     hppSellInput.addEventListener("input", calcHppPreview);
+    prodSearch.addEventListener("input", renderProducts);
+    custSearch.addEventListener("input", renderCustomers);
 
     pinForm.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -399,7 +640,7 @@
 
     logoutBtn.addEventListener("click", () => {
       localStorage.removeItem(SESSION_KEY);
-      if (unsubIngredients) unsubIngredients();
+      [unsubIng, unsubProd, unsubCust, unsubSettings].forEach((u) => u && u());
       posApp.classList.add("hidden");
       pinGate.classList.remove("hidden");
       pinInput.value = "";
@@ -493,6 +734,119 @@
       createRecipeRow();
       calcHppPreview();
       showToast(`Produk "${name}" & HPP tersimpan.`);
+    });
+
+    prodForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("prod-name").value.trim();
+      const hppCost = Number(document.getElementById("prod-cost").value || 0);
+      const sellPrice = Number(document.getElementById("prod-price").value || 0);
+      if (!name) return;
+      await addDoc(collection(db, "products"), {
+        name,
+        hppCost,
+        sellPrice,
+        profit: sellPrice - hppCost,
+        recipe: [],
+        active: true,
+        outlet: OUTLET_ID,
+        createdAt: serverTimestamp()
+      });
+      prodForm.reset();
+      showToast("Produk tersimpan.");
+    });
+
+    prodTbody.addEventListener("click", async (e) => {
+      const toggleBtn = e.target.closest("[data-toggle-prod]");
+      const delBtn = e.target.closest("[data-del-prod]");
+      if (toggleBtn) {
+        const active = toggleBtn.dataset.active === "true";
+        await updateDoc(doc(db, "products", toggleBtn.dataset.toggleProd), { active: !active });
+        showToast("Status produk diperbarui.");
+      } else if (delBtn && confirm("Hapus produk ini?")) {
+        await deleteDoc(doc(db, "products", delBtn.dataset.delProd));
+        showToast("Produk dihapus.");
+      }
+    });
+
+    custSaveMax.addEventListener("click", async () => {
+      const nextMax = Math.max(1, Math.min(50, Number(custMaxInput.value || 10)));
+      await setDoc(doc(db, "settings", "loyalty"), { maxStamps: nextMax }, { merge: true });
+      maxStamps = nextMax;
+      renderCustomers();
+      showToast(`Target reward: ${nextMax}`);
+    });
+
+    custAddForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const phoneId = digitsOnly(document.getElementById("cust-phone").value.trim());
+      const name = document.getElementById("cust-name").value.trim();
+      if (!phoneId || !name) return;
+      await setDoc(doc(db, "customers", phoneId), {
+        phone: phoneId,
+        phoneNormalized: normalizeWaPhone(phoneId),
+        name,
+        stamps: 0,
+        claims: 0,
+        updatedAt: serverTimestamp(),
+        createdAt: serverTimestamp()
+      }, { merge: true });
+      await writeCustomerLog(phoneId, "REGISTER", "Member terdaftar: " + name);
+      custAddForm.reset();
+      showToast(`Member ${name} tersimpan.`);
+    });
+
+    custTbody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-cact]");
+      if (!btn) return;
+      const row = btn.closest("tr[data-cust-id]");
+      const id = row?.dataset?.custId;
+      const cust = customers.find((c) => c.id === id);
+      if (!cust) return;
+      const act = btn.dataset.cact;
+      const ref = doc(db, "customers", id);
+
+      if (act === "plus") {
+        await updateDoc(ref, { stamps: increment(1), updatedAt: serverTimestamp() });
+        await writeCustomerLog(id, "STAMP_ADD", "+1 stempel oleh kasir");
+        showToast(`+1 stempel untuk ${cust.name || id}`);
+      } else if (act === "minus") {
+        await updateDoc(ref, { stamps: Math.max(0, Number(cust.stamps || 0) - 1), updatedAt: serverTimestamp() });
+        await writeCustomerLog(id, "STAMP_SUB", "-1 stempel oleh kasir");
+        showToast(`-1 stempel untuk ${cust.name || id}`);
+      } else if (act === "claim" && Number(cust.stamps || 0) >= maxStamps) {
+        await updateDoc(ref, { stamps: 0, claims: increment(1), updatedAt: serverTimestamp() });
+        await writeCustomerLog(id, "CLAIM", `Klaim reward (${maxStamps} stempel)`);
+        showToast(`Reward diklaim untuk ${cust.name || id}`);
+      } else if (act === "wa") {
+        const res = openCustomerWhatsApp({ ...cust, maxStamps }, `${CARD_PORTAL_URL}?phone=${encodeURIComponent(cust.phone || id)}`);
+        if (!res.ok) showToast(res.reason || "Nomor WA tidak valid.");
+      } else if (act === "qr") {
+        const phoneVal = digitsOnly(cust.phone || id) || id;
+        const payload = `${CARD_PORTAL_URL}?phone=${encodeURIComponent(phoneVal)}`;
+        document.getElementById("qr-name").textContent = cust.name || "Pelanggan";
+        document.getElementById("qr-phone").textContent = phoneVal;
+        const canvas = document.getElementById("qr-canvas");
+        const fallback = document.getElementById("qr-fallback");
+        canvas.classList.add("hidden");
+        fallback.classList.add("hidden");
+        qrModal.classList.remove("hidden");
+        qrModal.classList.add("flex");
+        try {
+          if (window.QRCode?.toCanvas) {
+            await window.QRCode.toCanvas(canvas, payload, { width: 200 });
+            canvas.classList.remove("hidden");
+            return;
+          }
+        } catch {}
+        fallback.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(payload)}`;
+        fallback.classList.remove("hidden");
+      }
+    });
+
+    qrClose.addEventListener("click", () => {
+      qrModal.classList.add("hidden");
+      qrModal.classList.remove("flex");
     });
 
     createRecipeRow();
