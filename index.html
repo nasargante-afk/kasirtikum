@@ -126,7 +126,7 @@
                 <label for="pos-discount" class="text-[#6B5B50]">Diskon Transaksi (Rp)</label>
                 <input id="pos-discount" type="number" min="0" step="500" value="0" class="w-28 rounded-lg border border-[#D4CBB8] px-2.5 py-1 text-right text-sm" />
               </div>
-              <div class="flex justify-between text-base font-bold text-[#2B1E18]"><span>Total</span><span id="pos-total">Rp0</strong></div>
+              <div class="flex justify-between text-base font-bold text-[#2B1E18]"><span>Total</span><span id="pos-total">Rp0</span></div>
             </div>
 
             <div class="space-y-2 pt-2 border-t border-[#EFEAE0]">
@@ -862,7 +862,12 @@
       posPaymentBox.classList.toggle("hidden", mode === "order" || mode === "credit" || mode === "merge");
       posChangeRow.classList.toggle("hidden", mode !== "direct" || posMethodEl.value !== "cash");
       posStampRow.classList.toggle("hidden", mode !== "direct");
-      const labels = { direct: "Proses Bayar Langsung", order: "Simpan ke Daftar Pesanan", credit: "Catat sebagai Piutang", merge: "Gabungkan Pesanan Terpilih" };
+      const labels = {
+        direct: "Proses Bayar Langsung",
+        order: "Simpan ke Daftar Pesanan",
+        credit: "Catat sebagai Piutang",
+        merge: "Gabungkan Pesanan Terpilih"
+      };
       posSubmitBtn.textContent = labels[mode] || "Proses";
       renderMergeList();
     }
@@ -908,29 +913,6 @@
       return hit ? hit.id : null;
     }
 
-    async function awardStampInTx(tx, { saleRef, saleData, minAmount = MIN_STAMP_AMOUNT }) {
-      if (saleData.paymentStatus !== "paid") return false;
-      if (saleData.stampAwarded === true) return false;
-      if (Number(saleData.total || 0) < minAmount) return false;
-
-      const custId = findCustomerDocId(saleData.memberPhone);
-      if (!custId) return false;
-
-      const custRef = doc(db, "customers", custId);
-      const custSnap = await tx.get(custRef);
-      if (!custSnap.exists()) return false;
-
-      const curStamps = Number(custSnap.data().stamps || 0);
-      tx.update(custRef, { stamps: curStamps + 1, updatedAt: serverTimestamp() });
-      tx.update(saleRef, { stampAwarded: true, stampCustomerId: custId });
-      tx.set(doc(collection(db, "customers", custId, "logs")), {
-        type: "STAMP_ADD",
-        note: `+1 stempel otomatis transaksi lunas (${fmtRp(saleData.total)})`,
-        createdAt: serverTimestamp()
-      });
-      return true;
-    }
-
     function calcCart() {
       const subtotal = cart.reduce((s, c) => s + Number(c.sellPrice || 0) * Number(c.qty || 0), 0);
       const totalCost = cart.reduce((s, c) => s + Number(c.hppCost || 0) * Number(c.qty || 0), 0);
@@ -953,28 +935,6 @@
         }
       }
       return [...needed.entries()];
-    }
-
-    async function deductIngredientsInTx(tx, items) {
-      const entries = collectIngredientUsage(items);
-      if (!entries.length) return;
-      const snaps = await Promise.all(entries.map(([ingId]) => tx.get(doc(db, "ingredients", ingId))));
-      snaps.forEach((snap, idx) => {
-        if (!snap.exists()) return;
-        const [ingId, usedQty] = entries[idx];
-        tx.update(doc(db, "ingredients", ingId), { stockQty: Math.max(0, Number(snap.data().stockQty || 0) - usedQty), updatedAt: serverTimestamp() });
-      });
-    }
-
-    async function restoreIngredientsInTx(tx, items) {
-      const entries = collectIngredientUsage(items);
-      if (!entries.length) return;
-      const snaps = await Promise.all(entries.map(([ingId]) => tx.get(doc(db, "ingredients", ingId))));
-      snaps.forEach((snap, idx) => {
-        if (!snap.exists()) return;
-        const [ingId, addQty] = entries[idx];
-        tx.update(doc(db, "ingredients", ingId), { stockQty: Number(snap.data().stockQty || 0) + addQty, updatedAt: serverTimestamp() });
-      });
     }
 
     async function writeCustomerLog(phoneId, type, note) {
@@ -1159,8 +1119,8 @@
               <td class="px-4 py-3"><div class="font-bold">${fmtRp(s.total || 0)}</div><div class="text-[11px] text-emerald-700">Profit: ${fmtRp(s.profit || 0)}</div></td>
               <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
                 ${!isPaid ? `<button type="button" data-settle-sale="${s.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">Lunasi</button>` : ""}
-                <button type="button" data-edit-sale="${s.id}" class="px-2 py-1 rounded-lg bg-[#EFE7DA] text-xs font-semibold">Edit</button>
-                <button type="button" data-del-sale="${s.id}" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Hapus</button>
+                <button type="button" data-edit-sale="${s.id}" class="px-2.5 py-1 rounded-lg bg-[#EFE7DA] text-xs font-semibold">Edit</button>
+                <button type="button" data-del-sale="${s.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Hapus</button>
               </td>
             </tr>`;
         }).join("")
@@ -1335,15 +1295,16 @@
         const mergePayMode = document.getElementById("pos-merge-method").value;
         const extraCart = cart.map((c) => ({ ...c }));
         const needEntries = collectIngredientUsage(extraCart);
+        const isCredit = mergePayMode === "credit";
+        const custId = (mergePayMode !== "keep_open" && !isCredit && phoneId) ? findCustomerDocId(phoneId) : null;
 
         await runTransaction(db, async (tx) => {
+          // 1. SEMUA READ DI AWAL
           const orderSnaps = await Promise.all(selectedIds.map((oid) => tx.get(doc(db, "open_orders", oid))));
           const ingSnaps = await Promise.all(needEntries.map(([ingId]) => tx.get(doc(db, "ingredients", ingId))));
-          ingSnaps.forEach((snap, idx) => {
-            if (!snap.exists()) return;
-            const [ingId, usedQty] = needEntries[idx];
-            tx.update(doc(db, "ingredients", ingId), { stockQty: Math.max(0, Number(snap.data().stockQty || 0) - usedQty), updatedAt: serverTimestamp() });
-          });
+          const custRef = custId ? doc(db, "customers", custId) : null;
+          const custSnap = custRef ? await tx.get(custRef) : null;
+
           const mergedItems = [...extraCart];
           let mergedDiscount = Math.max(0, Number(posDiscountEl.value || 0));
           const mergedLabels = [];
@@ -1353,8 +1314,16 @@
             mergedLabels.push(d.label || selectedIds[idx]);
             mergedDiscount += Number(d.discount || 0);
             for (const it of d.items || []) mergedItems.push(it);
-            tx.delete(doc(db, "open_orders", selectedIds[idx]));
           });
+
+          // 2. SEMUA WRITE SETELAH READ
+          ingSnaps.forEach((snap, idx) => {
+            if (!snap.exists()) return;
+            const [ingId, usedQty] = needEntries[idx];
+            tx.update(doc(db, "ingredients", ingId), { stockQty: Math.max(0, Number(snap.data().stockQty || 0) - usedQty), updatedAt: serverTimestamp() });
+          });
+          selectedIds.forEach((oid) => tx.delete(doc(db, "open_orders", oid)));
+
           const subtotal = mergedItems.reduce((s, c) => s + Number(c.sellPrice || 0) * Number(c.qty || 0), 0);
           const totalCost = mergedItems.reduce((s, c) => s + Number(c.hppCost || 0) * Number(c.qty || 0), 0);
           const discount = Math.min(subtotal, mergedDiscount);
@@ -1362,19 +1331,33 @@
           const finalLabel = label || mergedLabels.join(" + ");
 
           if (mergePayMode === "keep_open") {
-            tx.set(doc(collection(db, "open_orders")), { label: finalLabel, memberPhone: phoneId || "", items: mergedItems, subtotal, discount, total, totalCost, stockDeducted: true, status: "unpaid", outlet: OUTLET_ID, createdAt: serverTimestamp() });
+            tx.set(doc(collection(db, "open_orders")), {
+              label: finalLabel, memberPhone: phoneId || "", items: mergedItems, subtotal, discount, total, totalCost,
+              stockDeducted: true, status: "unpaid", outlet: OUTLET_ID, createdAt: serverTimestamp()
+            });
           } else {
-            const isCredit = mergePayMode === "credit";
+            const canStamp = !isCredit && total >= MIN_STAMP_AMOUNT && custRef && custSnap?.exists();
             const saleRef = doc(collection(db, "sales"));
-            const saleData = {
+            tx.set(saleRef, {
               txDate, orderType: "merged", label: finalLabel, items: mergedItems, subtotal, discount, total, totalCost, profit: total - totalCost,
               paymentMethod: isCredit ? "credit" : mergePayMode, paymentStatus: isCredit ? "unpaid" : "paid",
-              paidAmount: isCredit ? 0 : total, receivableAmount: isCredit ? total : 0, memberPhone: phoneId || "", stockDeducted: true, stampAwarded: false, outlet: OUTLET_ID, createdAt: serverTimestamp()
-            };
-            tx.set(saleRef, saleData);
+              paidAmount: isCredit ? 0 : total, receivableAmount: isCredit ? total : 0, memberPhone: phoneId || "",
+              stockDeducted: true, stampAwarded: Boolean(canStamp), ...(canStamp ? { stampCustomerId: custId } : {}),
+              outlet: OUTLET_ID, createdAt: serverTimestamp()
+            });
             if (!isCredit) {
-              if (total > 0) tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "pos_merge", method: mergePayMode, amount: total, note: `Gabung & bayar: ${finalLabel}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
-              await awardStampInTx(tx, { saleRef, saleData });
+              if (total > 0) {
+                tx.set(doc(collection(db, "cash_movements")), {
+                  type: "in", source: "pos_merge", method: mergePayMode, amount: total, note: `Gabung & bayar: ${finalLabel}`,
+                  txDate, outlet: OUTLET_ID, createdAt: serverTimestamp()
+                });
+              }
+              if (canStamp) {
+                tx.update(custRef, { stamps: Number(custSnap.data().stamps || 0) + 1, updatedAt: serverTimestamp() });
+                tx.set(doc(collection(db, "customers", custId, "logs")), {
+                  type: "STAMP_ADD", note: `+1 stempel otomatis transaksi lunas (${fmtRp(total)})`, createdAt: serverTimestamp()
+                });
+              }
             }
           }
         });
@@ -1387,9 +1370,25 @@
       const cartSnapshot = cart.map((c) => ({ ...c }));
       if (orderMode === "direct" && posMethodEl.value === "cash" && t.paid < t.total) return showToast("Uang diterima kurang dari total.");
 
+      const needEntries = collectIngredientUsage(cartSnapshot);
+      const isCredit = orderMode === "credit";
+      const wantStamp = orderMode === "direct" && document.getElementById("pos-auto-stamp").checked && t.total >= MIN_STAMP_AMOUNT && phoneId;
+      const custId = wantStamp ? findCustomerDocId(phoneId) : null;
+
       let stampGiven = false;
       await runTransaction(db, async (tx) => {
-        await deductIngredientsInTx(tx, cartSnapshot);
+        // 1. SEMUA READ DI AWAL
+        const ingSnaps = await Promise.all(needEntries.map(([ingId]) => tx.get(doc(db, "ingredients", ingId))));
+        const custRef = custId ? doc(db, "customers", custId) : null;
+        const custSnap = custRef ? await tx.get(custRef) : null;
+
+        // 2. SEMUA WRITE SETELAH READ
+        ingSnaps.forEach((snap, idx) => {
+          if (!snap.exists()) return;
+          const [ingId, usedQty] = needEntries[idx];
+          tx.update(doc(db, "ingredients", ingId), { stockQty: Math.max(0, Number(snap.data().stockQty || 0) - usedQty), updatedAt: serverTimestamp() });
+        });
+
         if (orderMode === "order") {
           tx.set(doc(collection(db, "open_orders")), {
             label: label || `Order ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`,
@@ -1398,19 +1397,30 @@
           });
           return;
         }
-        const isCredit = orderMode === "credit";
+
         const method = isCredit ? "credit" : posMethodEl.value;
+        const canStamp = !isCredit && wantStamp && custRef && custSnap?.exists();
         const saleRef = doc(collection(db, "sales"));
-        const saleData = {
-          txDate, orderType: isCredit ? "credit" : "direct", label: label || "", items: cartSnapshot, subtotal: t.subtotal, discount: t.discount, total: t.total, totalCost: t.totalCost, profit: t.profit,
-          paymentMethod: method, paymentStatus: isCredit ? "unpaid" : "paid", paidAmount: isCredit ? 0 : t.total, receivableAmount: isCredit ? t.total : 0,
-          memberPhone: phoneId || "", stockDeducted: true, stampAwarded: false, outlet: OUTLET_ID, createdAt: serverTimestamp()
-        };
-        tx.set(saleRef, saleData);
+        tx.set(saleRef, {
+          txDate, orderType: isCredit ? "credit" : "direct", label: label || "", items: cartSnapshot, subtotal: t.subtotal, discount: t.discount,
+          total: t.total, totalCost: t.totalCost, profit: t.profit, paymentMethod: method, paymentStatus: isCredit ? "unpaid" : "paid",
+          paidAmount: isCredit ? 0 : t.total, receivableAmount: isCredit ? t.total : 0, memberPhone: phoneId || "",
+          stockDeducted: true, stampAwarded: Boolean(canStamp), ...(canStamp ? { stampCustomerId: custId } : {}),
+          outlet: OUTLET_ID, createdAt: serverTimestamp()
+        });
         if (!isCredit) {
-          if (t.total > 0) tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "pos_direct", method, amount: t.total, note: label ? `Penjualan: ${label}` : "Penjualan kasir langsung", txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
-          if (document.getElementById("pos-auto-stamp").checked) {
-            stampGiven = await awardStampInTx(tx, { saleRef, saleData });
+          if (t.total > 0) {
+            tx.set(doc(collection(db, "cash_movements")), {
+              type: "in", source: "pos_direct", method, amount: t.total, note: label ? `Penjualan: ${label}` : "Penjualan kasir langsung",
+              txDate, outlet: OUTLET_ID, createdAt: serverTimestamp()
+            });
+          }
+          if (canStamp) {
+            stampGiven = true;
+            tx.update(custRef, { stamps: Number(custSnap.data().stamps || 0) + 1, updatedAt: serverTimestamp() });
+            tx.set(doc(collection(db, "customers", custId, "logs")), {
+              type: "STAMP_ADD", note: `+1 stempel otomatis transaksi lunas (${fmtRp(t.total)})`, createdAt: serverTimestamp()
+            });
           }
         }
       });
@@ -1458,7 +1468,13 @@
           const snap = await tx.get(ref);
           if (!snap.exists()) return;
           const d = snap.data();
-          if (d.stockDeducted) await restoreIngredientsInTx(tx, d.items || []);
+          const entries = d.stockDeducted ? collectIngredientUsage(d.items || []) : [];
+          const ingSnaps = await Promise.all(entries.map(([ingId]) => tx.get(doc(db, "ingredients", ingId))));
+          ingSnaps.forEach((isnap, idx) => {
+            if (!isnap.exists()) return;
+            const [ingId, addQty] = entries[idx];
+            tx.update(doc(db, "ingredients", ingId), { stockQty: Number(isnap.data().stockQty || 0) + addQty, updatedAt: serverTimestamp() });
+          });
           tx.delete(ref);
         });
         showToast("Pesanan dibatalkan & stok dikembalikan.");
@@ -1471,25 +1487,46 @@
       e.preventDefault();
       const oid = document.getElementById("pay-order-id").value;
       const phoneInput = digitsOnly(document.getElementById("pay-order-phone").value.trim());
+      const ord = openOrders.find((o) => o.id === oid);
+      const memberPhone = phoneInput || ord?.memberPhone || "";
+      const custId = memberPhone ? findCustomerDocId(memberPhone) : null;
       const txDate = todayStr();
       let stampGiven = false;
 
       await runTransaction(db, async (tx) => {
+        // 1. SEMUA READ DI AWAL
         const ref = doc(db, "open_orders", oid);
         const snap = await tx.get(ref);
         if (!snap.exists()) return;
+        const custRef = custId ? doc(db, "customers", custId) : null;
+        const custSnap = custRef ? await tx.get(custRef) : null;
+
+        // 2. SEMUA WRITE SETELAH READ
         const d = snap.data();
         const total = Number(d.total || 0);
-        const memberPhone = phoneInput || d.memberPhone || "";
+        const finalPhone = phoneInput || d.memberPhone || "";
+        const canStamp = total >= MIN_STAMP_AMOUNT && custRef && custSnap?.exists();
         const saleRef = doc(collection(db, "sales"));
-        const saleData = {
+        tx.set(saleRef, {
           txDate, orderType: "order_paid", label: d.label || "", items: d.items || [], subtotal: Number(d.subtotal || 0), discount: Number(d.discount || 0),
           total, totalCost: Number(d.totalCost || 0), profit: total - Number(d.totalCost || 0),
-          paymentMethod: payChoice, paymentStatus: "paid", paidAmount: total, receivableAmount: 0, memberPhone, stockDeducted: true, stampAwarded: false, outlet: OUTLET_ID, createdAt: serverTimestamp()
-        };
-        tx.set(saleRef, saleData);
-        if (total > 0) tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "order_settlement", method: payChoice, amount: total, note: `Pelunasan pesanan: ${d.label || oid}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
-        stampGiven = await awardStampInTx(tx, { saleRef, saleData });
+          paymentMethod: payChoice, paymentStatus: "paid", paidAmount: total, receivableAmount: 0, memberPhone: finalPhone,
+          stockDeducted: true, stampAwarded: Boolean(canStamp), ...(canStamp ? { stampCustomerId: custId } : {}),
+          outlet: OUTLET_ID, createdAt: serverTimestamp()
+        });
+        if (total > 0) {
+          tx.set(doc(collection(db, "cash_movements")), {
+            type: "in", source: "order_settlement", method: payChoice, amount: total, note: `Pelunasan pesanan: ${d.label || oid}`,
+            txDate, outlet: OUTLET_ID, createdAt: serverTimestamp()
+          });
+        }
+        if (canStamp) {
+          stampGiven = true;
+          tx.update(custRef, { stamps: Number(custSnap.data().stamps || 0) + 1, updatedAt: serverTimestamp() });
+          tx.set(doc(collection(db, "customers", custId, "logs")), {
+            type: "STAMP_ADD", note: `+1 stempel otomatis transaksi lunas (${fmtRp(total)})`, createdAt: serverTimestamp()
+          });
+        }
         tx.delete(ref);
       });
       orderPayModal.classList.add("hidden"); orderPayModal.classList.remove("flex");
@@ -1530,21 +1567,45 @@
       e.preventDefault();
       const saleId = document.getElementById("settle-credit-id").value;
       const phoneInput = digitsOnly(document.getElementById("settle-credit-phone").value.trim());
+      const sale = sales.find((s) => s.id === saleId);
+      const memberPhone = phoneInput || sale?.memberPhone || "";
+      const custId = memberPhone ? findCustomerDocId(memberPhone) : null;
       const txDate = todayStr();
       let stampGiven = false;
 
       await runTransaction(db, async (tx) => {
+        // 1. SEMUA READ DI AWAL
         const ref = doc(db, "sales", saleId);
         const snap = await tx.get(ref);
         if (!snap.exists()) return;
+        const custRef = custId ? doc(db, "customers", custId) : null;
+        const custSnap = custRef ? await tx.get(custRef) : null;
+
+        // 2. SEMUA WRITE SETELAH READ
         const d = snap.data();
         if (d.paymentStatus === "paid") return;
         const amt = Number(d.receivableAmount ?? d.total ?? 0);
-        const memberPhone = phoneInput || d.memberPhone || "";
-        const updatedSale = { ...d, memberPhone, paymentStatus: "paid", paymentMethod: settleChoice, paidAmount: amt, receivableAmount: 0 };
-        tx.update(ref, { memberPhone, paymentStatus: "paid", paymentMethod: settleChoice, paidAmount: amt, receivableAmount: 0, settledAt: serverTimestamp() });
-        if (amt > 0) tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "credit_settlement", method: settleChoice, amount: amt, note: `Pelunasan piutang: ${d.label || saleId}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
-        stampGiven = await awardStampInTx(tx, { saleRef: ref, saleData: updatedSale });
+        const finalPhone = phoneInput || d.memberPhone || "";
+        const canStamp = d.stampAwarded !== true && amt >= MIN_STAMP_AMOUNT && custRef && custSnap?.exists();
+
+        tx.update(ref, {
+          memberPhone: finalPhone, paymentStatus: "paid", paymentMethod: settleChoice, paidAmount: amt, receivableAmount: 0,
+          ...(canStamp ? { stampAwarded: true, stampCustomerId: custId } : {}),
+          settledAt: serverTimestamp()
+        });
+        if (amt > 0) {
+          tx.set(doc(collection(db, "cash_movements")), {
+            type: "in", source: "credit_settlement", method: settleChoice, amount: amt, note: `Pelunasan piutang: ${d.label || saleId}`,
+            txDate, outlet: OUTLET_ID, createdAt: serverTimestamp()
+          });
+        }
+        if (canStamp) {
+          stampGiven = true;
+          tx.update(custRef, { stamps: Number(custSnap.data().stamps || 0) + 1, updatedAt: serverTimestamp() });
+          tx.set(doc(collection(db, "customers", custId, "logs")), {
+            type: "STAMP_ADD", note: `+1 stempel otomatis transaksi lunas (${fmtRp(amt)})`, createdAt: serverTimestamp()
+          });
+        }
       });
       settleCreditModal.classList.add("hidden"); settleCreditModal.classList.remove("flex");
       showToast(stampGiven ? "Piutang lunas & +1 stempel member." : "Piutang berhasil dilunasi.");
