@@ -219,10 +219,11 @@
                   <th class="px-4 py-3">Stok Tersisa</th>
                   <th class="px-4 py-3">Harga / Satuan</th>
                   <th class="px-4 py-3 text-right">Nilai Stok</th>
+                  <th class="px-4 py-3 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody id="ingredients-tbody" class="divide-y divide-[#EFEAE0]">
-                <tr><td colspan="4" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Memuat daftar bahan...</td></tr>
+                <tr><td colspan="5" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Memuat daftar bahan...</td></tr>
               </tbody>
             </table>
           </div>
@@ -328,7 +329,7 @@
           <div class="px-4 py-3 border-b border-[#EFEAE0] flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-bold">Daftar Pesanan Belum Bayar</h2>
-              <p class="text-xs text-[#6B5B50]">Bahan baku sudah terpotong saat pesanan dibuat</p>
+              <p class="text-xs text-[#6B5B50]">Bahan baku sudah terpotong saat pesanan dibuat • Bisa langsung Bayar atau jadikan Piutang</p>
             </div>
             <span id="orders-count" class="text-xs font-semibold text-[#5C4033]">0 pesanan</span>
           </div>
@@ -519,6 +520,36 @@
     </main>
   </div>
 
+  <!-- Modal Edit Bahan -->
+  <div id="ing-edit-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <form id="ing-edit-form" class="bg-white rounded-2xl p-6 max-w-sm w-full space-y-3 shadow-xl">
+      <h3 class="font-bold text-base text-[#2B1E18]">Edit Bahan & Harga Satuan</h3>
+      <input id="edit-ing-id" type="hidden" />
+      <div>
+        <label class="block text-xs text-[#6B5B50] mb-1">Nama Bahan</label>
+        <input id="edit-ing-name" type="text" required class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs text-[#6B5B50] mb-1">Satuan</label>
+          <input id="edit-ing-unit" type="text" required class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#6B5B50] mb-1">Stok Tersisa</label>
+          <input id="edit-ing-stock" type="number" min="0" step="any" required class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs text-[#6B5B50] mb-1">Harga / Satuan (Rp)</label>
+        <input id="edit-ing-cost" type="number" min="0" step="any" required class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" id="ing-edit-cancel" class="flex-1 rounded-xl bg-[#EFE7DA] text-[#3D2B22] text-sm font-semibold py-2">Batal</button>
+        <button type="submit" class="flex-1 rounded-xl bg-[#5C4033] text-white text-sm font-semibold py-2">Simpan</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Modal QR Member -->
   <div id="qr-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-xl">
@@ -587,6 +618,9 @@
     const ingForm = document.getElementById("ingredient-form");
     const ingTbody = document.getElementById("ingredients-tbody");
     const ingCount = document.getElementById("ing-count");
+    const ingEditModal = document.getElementById("ing-edit-modal");
+    const ingEditForm = document.getElementById("ing-edit-form");
+    const ingEditCancel = document.getElementById("ing-edit-cancel");
 
     const hppForm = document.getElementById("hpp-form");
     const hppRowsEl = document.getElementById("hpp-rows");
@@ -786,13 +820,16 @@
 
     function renderIngredients() {
       ingCount.textContent = `${ingredients.length} bahan`;
-      if (!ingredients.length) { ingTbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada bahan terdaftar.</td></tr>`; return; }
+      if (!ingredients.length) { ingTbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada bahan terdaftar.</td></tr>`; return; }
       ingTbody.innerHTML = ingredients.map((i) => `
         <tr>
           <td class="px-4 py-3 font-semibold">${i.name}</td>
           <td class="px-4 py-3">${Number(i.stockQty || 0)} ${i.unit || ""}</td>
           <td class="px-4 py-3">${fmtRp(i.avgCost || 0)} / ${i.unit || ""}</td>
           <td class="px-4 py-3 text-right font-bold">${fmtRp(Number(i.stockQty || 0) * Number(i.avgCost || 0))}</td>
+          <td class="px-4 py-3 text-right">
+            <button type="button" data-edit-ing="${i.id}" class="px-2.5 py-1 rounded-lg bg-[#EFE7DA] hover:bg-[#E2D6C3] text-xs font-semibold">Edit</button>
+          </td>
         </tr>`).join("");
     }
 
@@ -874,8 +911,9 @@
           <td class="px-4 py-3 text-xs">${fmtRp(o.discount || 0)}</td>
           <td class="px-4 py-3 font-bold">${fmtRp(o.total || 0)}</td>
           <td class="px-4 py-3 text-right space-x-1">
-            <button type="button" data-pay-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">Lunasi</button>
-            <button type="button" data-cancel-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Batal & Balik Stok</button>
+            <button type="button" data-pay-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">Bayar</button>
+            <button type="button" data-credit-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-semibold">Jadi Piutang</button>
+            <button type="button" data-cancel-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Batal</button>
           </td>
         </tr>`).join("");
     }
@@ -906,16 +944,13 @@
     function renderReports() {
       const dStr = repDate.value || todayStr();
       const mStr = repMonth.value || monthStr();
-
       const paidSales = sales.filter((s) => s.paymentStatus === "paid");
       const unpaidSales = sales.filter((s) => s.paymentStatus !== "paid");
-
       const dayOmset = paidSales.filter((s) => s.txDate === dStr).reduce((sum, s) => sum + Number(s.total || 0), 0);
       const monthSales = paidSales.filter((s) => String(s.txDate || "").startsWith(mStr));
       const monthOmset = monthSales.reduce((sum, s) => sum + Number(s.total || 0), 0);
       const monthProfit = monthSales.reduce((sum, s) => sum + Number(s.profit || 0), 0);
       const receivable = unpaidSales.reduce((sum, s) => sum + Number(s.receivableAmount ?? s.total ?? 0), 0);
-
       const cashIn = cashMovements.filter((c) => c.type === "in").reduce((sum, c) => sum + Number(c.amount || 0), 0);
       const cashOut = cashMovements.filter((c) => c.type === "out").reduce((sum, c) => sum + Number(c.amount || 0), 0);
 
@@ -926,7 +961,6 @@
       document.getElementById("rep-cash-io").textContent = `${fmtRp(cashIn)} / ${fmtRp(cashOut)}`;
       document.getElementById("rep-cash-net").textContent = fmtRp(cashIn - cashOut);
 
-      // Produk terlaris bulan terpilih
       const topMap = new Map();
       for (const s of sales.filter((x) => String(x.txDate || "").startsWith(mStr))) {
         for (const it of s.items || []) {
@@ -937,8 +971,7 @@
         }
       }
       const topList = [...topMap.values()].sort((a, b) => b.qty - a.qty).slice(0, 10);
-      const topTbody = document.getElementById("top-products-tbody");
-      topTbody.innerHTML = topList.length
+      document.getElementById("top-products-tbody").innerHTML = topList.length
         ? topList.map((t) => `<tr><td class="px-4 py-2 font-medium">${t.name}</td><td class="px-4 py-2 text-right">${t.qty}</td><td class="px-4 py-2 text-right font-semibold">${fmtRp(t.omset)}</td></tr>`).join("")
         : `<tr><td colspan="3" class="px-4 py-5 text-center text-xs text-[#7A6B60]">Belum ada data bulan ini.</td></tr>`;
 
@@ -977,7 +1010,6 @@
     async function startData() {
       await ensureAuth();
       [unsubIng, unsubProd, unsubOrders, unsubSales, unsubCash, unsubCust, unsubSettings].forEach((u) => u && u());
-
       unsubSettings = onSnapshot(doc(db, "settings", "loyalty"), (snap) => {
         if (snap.exists()) { maxStamps = Math.max(1, Number(snap.data().maxStamps || 10)); custMaxInput.value = String(maxStamps); renderCustomers(); }
       });
@@ -1153,7 +1185,10 @@
     });
 
     ordersTbody.addEventListener("click", async (e) => {
-      const payBtn = e.target.closest("[data-pay-order]"), cancelBtn = e.target.closest("[data-cancel-order]");
+      const payBtn = e.target.closest("[data-pay-order]");
+      const creditBtn = e.target.closest("[data-credit-order]");
+      const cancelBtn = e.target.closest("[data-cancel-order]");
+
       if (payBtn) {
         const oid = payBtn.dataset.payOrder;
         const method = prompt("Metode bayar (cash / qris / transfer):", "cash");
@@ -1165,17 +1200,35 @@
           const snap = await tx.get(ref);
           if (!snap.exists()) return;
           const d = snap.data();
+          const total = Number(d.total || 0);
           tx.set(doc(collection(db, "sales")), {
             txDate, orderType: "order_paid", label: d.label || "", items: d.items || [], subtotal: Number(d.subtotal || 0), discount: Number(d.discount || 0),
-            total: Number(d.total || 0), totalCost: Number(d.totalCost || 0), profit: Number(d.total || 0) - Number(d.totalCost || 0),
-            paymentMethod: normMethod, paymentStatus: "paid", paidAmount: Number(d.total || 0), receivableAmount: 0, memberPhone: d.memberPhone || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
+            total, totalCost: Number(d.totalCost || 0), profit: total - Number(d.totalCost || 0),
+            paymentMethod: normMethod, paymentStatus: "paid", paidAmount: total, receivableAmount: 0, memberPhone: d.memberPhone || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
           });
-          if (Number(d.total || 0) > 0) {
-            tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "order_settlement", method: normMethod === "cash" ? "cash" : "non_cash", amount: Number(d.total || 0), note: `Pelunasan pesanan: ${d.label || oid}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+          if (total > 0) {
+            tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "order_settlement", method: normMethod === "cash" ? "cash" : "non_cash", amount: total, note: `Pelunasan pesanan: ${d.label || oid}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
           }
           tx.delete(ref);
         });
-        showToast("Pesanan dilunasi.");
+        showToast("Pesanan dibayar & masuk kas.");
+      } else if (creditBtn) {
+        const oid = creditBtn.dataset.creditOrder;
+        const txDate = todayStr();
+        await runTransaction(db, async (tx) => {
+          const ref = doc(db, "open_orders", oid);
+          const snap = await tx.get(ref);
+          if (!snap.exists()) return;
+          const d = snap.data();
+          const total = Number(d.total || 0);
+          tx.set(doc(collection(db, "sales")), {
+            txDate, orderType: "order_credit", label: d.label || "", items: d.items || [], subtotal: Number(d.subtotal || 0), discount: Number(d.discount || 0),
+            total, totalCost: Number(d.totalCost || 0), profit: total - Number(d.totalCost || 0),
+            paymentMethod: "credit", paymentStatus: "unpaid", paidAmount: 0, receivableAmount: total, memberPhone: d.memberPhone || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
+          });
+          tx.delete(ref);
+        });
+        showToast("Pesanan dipindahkan ke Piutang.");
       } else if (cancelBtn && confirm("Batalkan pesanan & kembalikan stok bahan?")) {
         const oid = cancelBtn.dataset.cancelOrder;
         await runTransaction(db, async (tx) => {
@@ -1223,6 +1276,39 @@
       await addDoc(collection(db, "cash_movements"), { type, source: "manual", method: "cash", amount, note, txDate: todayStr(), outlet: OUTLET_ID, createdAt: serverTimestamp() });
       cashForm.reset();
       showToast("Mutasi kas tersimpan.");
+    });
+
+    ingTbody.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-edit-ing]");
+      if (!btn) return;
+      const ing = ingredients.find((i) => i.id === btn.dataset.editIng);
+      if (!ing) return;
+      document.getElementById("edit-ing-id").value = ing.id;
+      document.getElementById("edit-ing-name").value = ing.name || "";
+      document.getElementById("edit-ing-unit").value = ing.unit || "";
+      document.getElementById("edit-ing-stock").value = Number(ing.stockQty || 0);
+      document.getElementById("edit-ing-cost").value = Number(ing.avgCost || 0);
+      ingEditModal.classList.remove("hidden");
+      ingEditModal.classList.add("flex");
+    });
+
+    ingEditCancel.addEventListener("click", () => {
+      ingEditModal.classList.add("hidden");
+      ingEditModal.classList.remove("flex");
+    });
+
+    ingEditForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("edit-ing-id").value;
+      const name = document.getElementById("edit-ing-name").value.trim();
+      const unit = document.getElementById("edit-ing-unit").value.trim();
+      const stockQty = Math.max(0, Number(document.getElementById("edit-ing-stock").value || 0));
+      const avgCost = Math.max(0, Number(document.getElementById("edit-ing-cost").value || 0));
+      if (!id || !name || !unit) return;
+      await updateDoc(doc(db, "ingredients", id), { name, unit, stockQty, avgCost, updatedAt: serverTimestamp() });
+      ingEditModal.classList.add("hidden");
+      ingEditModal.classList.remove("flex");
+      showToast(`Bahan "${name}" diperbarui.`);
     });
 
     hppAddRowBtn.addEventListener("click", () => createRecipeRow());
