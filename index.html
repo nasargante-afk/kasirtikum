@@ -351,7 +351,38 @@
         </div>
       </section>
 
-      <!-- 5. PELANGGAN -->
+      <!-- 5. RIWAYAT PENJUALAN -->
+      <section id="tab-history" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-[#E2DACB] shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-[#EFEAE0] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-hfilter="all" class="hfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#5C4033] text-white">Semua</button>
+              <button type="button" data-hfilter="paid" class="hfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F5F0E6] text-[#3D2B22]">Lunas</button>
+              <button type="button" data-hfilter="unpaid" class="hfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F5F0E6] text-[#3D2B22]">Piutang</button>
+            </div>
+            <input id="history-search" type="search" placeholder="Cari label / no. HP..." class="rounded-lg border border-[#D4CBB8] px-3 py-1.5 text-xs w-56" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-[#F7F3EA] text-[#5C4033] text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">Tanggal / Label</th>
+                  <th class="px-4 py-3">Item</th>
+                  <th class="px-4 py-3">Metode</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">Total / Profit</th>
+                  <th class="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody" class="divide-y divide-[#EFEAE0]">
+                <tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada riwayat penjualan.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PELANGGAN -->
       <section id="tab-customers" class="tab-panel hidden space-y-5">
         <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm">
@@ -409,12 +440,81 @@
         </div>
       </section>
 
-      <!-- Placeholder Tahap 4 -->
-      <section id="tab-history" class="tab-panel hidden bg-white rounded-2xl p-6 border border-[#E2DACB] text-sm text-[#6B5B50]">
-        Modul Riwayat Penjualan (lunas tunai/non-tunai & pelunasan piutang) akan diaktifkan di Tahap 4.
-      </section>
-      <section id="tab-reports" class="tab-panel hidden bg-white rounded-2xl p-6 border border-[#E2DACB] text-sm text-[#6B5B50]">
-        Modul Laporan (Transaksi, Omset Harian/Bulanan, Produk Terlaris, Arus Kas) akan diaktifkan di Tahap 4.
+      <!-- 7. LAPORAN -->
+      <section id="tab-reports" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm flex flex-wrap items-end gap-3">
+          <div>
+            <label for="rep-date" class="block text-xs text-[#6B5B50] mb-1">Tanggal (Omset Harian)</label>
+            <input id="rep-date" type="date" class="rounded-xl border border-[#D4CBB8] px-3 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label for="rep-month" class="block text-xs text-[#6B5B50] mb-1">Bulan (Omset Bulanan)</label>
+            <input id="rep-month" type="month" class="rounded-xl border border-[#D4CBB8] px-3 py-1.5 text-sm" />
+          </div>
+        </div>
+
+        <section class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-[#E2DACB] shadow-sm">
+            <p class="text-[11px] text-[#6B5B50]">Omset Hari Ini</p>
+            <p id="rep-day-omset" class="text-lg font-bold mt-1">Rp0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-[#E2DACB] shadow-sm">
+            <p class="text-[11px] text-[#6B5B50]">Omset Bulan Ini</p>
+            <p id="rep-month-omset" class="text-lg font-bold mt-1">Rp0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-[#E2DACB] shadow-sm">
+            <p class="text-[11px] text-[#6B5B50]">Piutang Aktif</p>
+            <p id="rep-receivable" class="text-lg font-bold mt-1 text-amber-700">Rp0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-[#E2DACB] shadow-sm">
+            <p class="text-[11px] text-[#6B5B50]">Profit Bulan Ini</p>
+            <p id="rep-month-profit" class="text-lg font-bold mt-1 text-emerald-700">Rp0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-[#E2DACB] shadow-sm">
+            <p class="text-[11px] text-[#6B5B50]">Kas Masuk / Keluar</p>
+            <p id="rep-cash-io" class="text-xs font-bold mt-2">Rp0 / Rp0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-[#E2DACB] shadow-sm">
+            <p class="text-[11px] text-[#6B5B50]">Saldo Kas Bersih</p>
+            <p id="rep-cash-net" class="text-lg font-bold mt-1">Rp0</p>
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-[#E2DACB] shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-[#EFEAE0]">
+              <h2 class="text-sm font-bold">Produk Terlaris (Bulan Terpilih)</h2>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-[#F7F3EA] text-[#5C4033] text-xs uppercase">
+                  <tr>
+                    <th class="px-4 py-2.5">Produk</th>
+                    <th class="px-4 py-2.5 text-right">Qty</th>
+                    <th class="px-4 py-2.5 text-right">Omset</th>
+                  </tr>
+                </thead>
+                <tbody id="top-products-tbody" class="divide-y divide-[#EFEAE0]">
+                  <tr><td colspan="3" class="px-4 py-5 text-center text-xs text-[#7A6B60]">Belum ada data.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#E2DACB] shadow-sm p-4 space-y-3">
+            <h2 class="text-sm font-bold">Arus Kas Manual & Riwayat Kas</h2>
+            <form id="cash-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <select id="cash-type" class="rounded-xl border border-[#D4CBB8] px-2.5 py-2 text-xs bg-white">
+                <option value="in">Kas Masuk</option>
+                <option value="out">Kas Keluar</option>
+              </select>
+              <input id="cash-amount" type="number" min="100" step="100" required placeholder="Nominal (Rp)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-xs" />
+              <input id="cash-note" type="text" required placeholder="Catatan" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-xs" />
+              <button type="submit" class="rounded-xl bg-[#5C4033] text-white text-xs font-semibold py-2">Simpan</button>
+            </form>
+            <div class="max-h-60 overflow-y-auto divide-y divide-[#EFEAE0] text-xs" id="cash-list"></div>
+          </div>
+        </div>
       </section>
     </main>
   </div>
@@ -459,6 +559,7 @@
 
     const fmtRp = (n) => "Rp" + Math.round(Number(n || 0)).toLocaleString("id-ID");
     const todayStr = () => new Date().toISOString().slice(0, 10);
+    const monthStr = () => new Date().toISOString().slice(0, 7);
     const digitsOnly = (raw) => Array.from(String(raw || "")).filter((ch) => ch >= "0" && ch <= "9").join("");
 
     const pinGate = document.getElementById("pin-gate");
@@ -500,23 +601,37 @@
     const ordersTbody = document.getElementById("orders-tbody");
     const ordersCount = document.getElementById("orders-count");
 
+    const historyTbody = document.getElementById("history-tbody");
+    const historySearch = document.getElementById("history-search");
+
     const custAddForm = document.getElementById("cust-add-form");
     const custSearch = document.getElementById("cust-search");
     const custTbody = document.getElementById("customers-tbody");
     const custSaveMax = document.getElementById("cust-save-max");
     const custMaxInput = document.getElementById("cust-max-input");
 
+    const repDate = document.getElementById("rep-date");
+    const repMonth = document.getElementById("rep-month");
+    const cashForm = document.getElementById("cash-form");
+    const cashList = document.getElementById("cash-list");
+
     const qrModal = document.getElementById("qr-modal");
     const qrClose = document.getElementById("qr-close");
+
+    repDate.value = todayStr();
+    repMonth.value = monthStr();
 
     let ingredients = [];
     let products = [];
     let openOrders = [];
+    let sales = [];
+    let cashMovements = [];
     let customers = [];
     let cart = [];
     let orderMode = "direct";
+    let historyFilter = "all";
     let maxStamps = 10;
-    let unsubIng, unsubProd, unsubOrders, unsubCust, unsubSettings;
+    let unsubIng, unsubProd, unsubOrders, unsubSales, unsubCash, unsubCust, unsubSettings;
     let toastTimer = null;
 
     function showToast(msg) {
@@ -558,13 +673,7 @@
       posPaymentBox.classList.toggle("hidden", mode === "order" || mode === "credit" || mode === "merge");
       posChangeRow.classList.toggle("hidden", mode !== "direct" || posMethodEl.value !== "cash");
       posStampRow.classList.toggle("hidden", mode !== "direct");
-
-      const labels = {
-        direct: "Proses Bayar Langsung",
-        order: "Simpan ke Daftar Pesanan",
-        credit: "Catat sebagai Piutang",
-        merge: "Gabungkan Pesanan Terpilih"
-      };
+      const labels = { direct: "Proses Bayar Langsung", order: "Simpan ke Daftar Pesanan", credit: "Catat sebagai Piutang", merge: "Gabungkan Pesanan Terpilih" };
       posSubmitBtn.textContent = labels[mode] || "Proses";
       renderMergeList();
     }
@@ -579,59 +688,6 @@
       const change = method === "cash" ? Math.max(0, paid - total) : 0;
       const profit = total - totalCost;
       return { subtotal, totalCost, discount, total, paid, change, profit };
-    }
-
-    function renderPosProducts() {
-      const q = (posSearch.value || "").trim().toLowerCase();
-      const activeProds = products.filter((p) => p.active !== false && (!q || String(p.name || "").toLowerCase().includes(q)));
-      if (!activeProds.length) {
-        posProductGrid.innerHTML = `<p class="col-span-full text-xs text-[#7A6B60] py-6 text-center">Belum ada produk aktif. Tambahkan di tab Produk atau Hitung HPP.</p>`;
-        return;
-      }
-      posProductGrid.innerHTML = activeProds.map((p) => `
-        <button type="button" data-pos-prod="${p.id}" class="text-left p-3 rounded-xl border border-[#E2DACB] bg-[#FAF7F0] hover:bg-[#EFE7DA] transition">
-          <div class="text-xs font-bold text-[#2B1E18]">${p.name}</div>
-          <div class="text-xs text-[#5C4033] mt-0.5">${fmtRp(p.sellPrice)}</div>
-          <div class="text-[10px] text-[#7A6B60]">HPP: ${fmtRp(p.hppCost)}</div>
-        </button>`).join("");
-    }
-
-    function renderCart() {
-      if (!cart.length) {
-        posCartEl.innerHTML = `<p class="py-6 text-center text-xs text-[#7A6B60]">Keranjang kosong.</p>`;
-      } else {
-        posCartEl.innerHTML = cart.map((c, i) => `
-          <div class="py-2 flex items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-semibold">${c.name}</div>
-              <div class="text-[11px] text-[#6B5B50]">${fmtRp(c.sellPrice)} x ${c.qty}</div>
-            </div>
-            <div class="flex items-center gap-1">
-              <button type="button" data-dec="${i}" class="px-2 py-0.5 rounded bg-[#EFE7DA] text-xs font-bold">-</button>
-              <button type="button" data-inc="${i}" class="px-2 py-0.5 rounded bg-[#5C4033] text-white text-xs font-bold">+</button>
-            </div>
-          </div>`).join("");
-      }
-      const t = calcCart();
-      document.getElementById("pos-subtotal").textContent = fmtRp(t.subtotal);
-      document.getElementById("pos-total").textContent = fmtRp(t.total);
-      document.getElementById("pos-change").textContent = fmtRp(t.change);
-      posChangeRow.classList.toggle("hidden", orderMode !== "direct" || posMethodEl.value !== "cash");
-    }
-
-    function renderMergeList() {
-      if (!openOrders.length) {
-        posMergeList.innerHTML = `<p class="text-[#7A6B60]">Tidak ada pesanan terbuka.</p>`;
-        return;
-      }
-      posMergeList.innerHTML = openOrders.map((o) => `
-        <label class="flex items-center justify-between gap-2 bg-white p-2 rounded-lg border border-[#E2DACB]">
-          <span class="flex items-center gap-2">
-            <input type="checkbox" value="${o.id}" class="merge-chk rounded" />
-            <span class="font-semibold">${o.label || "Pesanan"}</span>
-          </span>
-          <span class="font-bold">${fmtRp(o.total)}</span>
-        </label>`).join("");
     }
 
     function collectIngredientUsage(items) {
@@ -684,23 +740,60 @@
       await addDoc(collection(db, "customers", phoneId, "logs"), { type, note, createdAt: serverTimestamp() });
     }
 
-    function renderIngredients() {
-      ingCount.textContent = `${ingredients.length} bahan`;
-      if (!ingredients.length) {
-        ingTbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada bahan terdaftar.</td></tr>`;
+    function renderPosProducts() {
+      const q = (posSearch.value || "").trim().toLowerCase();
+      const activeProds = products.filter((p) => p.active !== false && (!q || String(p.name || "").toLowerCase().includes(q)));
+      if (!activeProds.length) {
+        posProductGrid.innerHTML = `<p class="col-span-full text-xs text-[#7A6B60] py-6 text-center">Belum ada produk aktif.</p>`;
         return;
       }
-      ingTbody.innerHTML = ingredients.map((i) => {
-        const qty = Number(i.stockQty || 0);
-        const avg = Number(i.avgCost || 0);
-        return `
-          <tr>
-            <td class="px-4 py-3 font-semibold">${i.name}</td>
-            <td class="px-4 py-3">${qty} ${i.unit || ""}</td>
-            <td class="px-4 py-3">${fmtRp(avg)} / ${i.unit || ""}</td>
-            <td class="px-4 py-3 text-right font-bold">${fmtRp(qty * avg)}</td>
-          </tr>`;
-      }).join("");
+      posProductGrid.innerHTML = activeProds.map((p) => `
+        <button type="button" data-pos-prod="${p.id}" class="text-left p-3 rounded-xl border border-[#E2DACB] bg-[#FAF7F0] hover:bg-[#EFE7DA] transition">
+          <div class="text-xs font-bold text-[#2B1E18]">${p.name}</div>
+          <div class="text-xs text-[#5C4033] mt-0.5">${fmtRp(p.sellPrice)}</div>
+          <div class="text-[10px] text-[#7A6B60]">HPP: ${fmtRp(p.hppCost)}</div>
+        </button>`).join("");
+    }
+
+    function renderCart() {
+      if (!cart.length) {
+        posCartEl.innerHTML = `<p class="py-6 text-center text-xs text-[#7A6B60]">Keranjang kosong.</p>`;
+      } else {
+        posCartEl.innerHTML = cart.map((c, i) => `
+          <div class="py-2 flex items-center justify-between gap-2">
+            <div><div class="text-xs font-semibold">${c.name}</div><div class="text-[11px] text-[#6B5B50]">${fmtRp(c.sellPrice)} x ${c.qty}</div></div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-dec="${i}" class="px-2 py-0.5 rounded bg-[#EFE7DA] text-xs font-bold">-</button>
+              <button type="button" data-inc="${i}" class="px-2 py-0.5 rounded bg-[#5C4033] text-white text-xs font-bold">+</button>
+            </div>
+          </div>`).join("");
+      }
+      const t = calcCart();
+      document.getElementById("pos-subtotal").textContent = fmtRp(t.subtotal);
+      document.getElementById("pos-total").textContent = fmtRp(t.total);
+      document.getElementById("pos-change").textContent = fmtRp(t.change);
+      posChangeRow.classList.toggle("hidden", orderMode !== "direct" || posMethodEl.value !== "cash");
+    }
+
+    function renderMergeList() {
+      if (!openOrders.length) { posMergeList.innerHTML = `<p class="text-[#7A6B60]">Tidak ada pesanan terbuka.</p>`; return; }
+      posMergeList.innerHTML = openOrders.map((o) => `
+        <label class="flex items-center justify-between gap-2 bg-white p-2 rounded-lg border border-[#E2DACB]">
+          <span class="flex items-center gap-2"><input type="checkbox" value="${o.id}" class="merge-chk rounded" /><span class="font-semibold">${o.label || "Pesanan"}</span></span>
+          <span class="font-bold">${fmtRp(o.total)}</span>
+        </label>`).join("");
+    }
+
+    function renderIngredients() {
+      ingCount.textContent = `${ingredients.length} bahan`;
+      if (!ingredients.length) { ingTbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada bahan terdaftar.</td></tr>`; return; }
+      ingTbody.innerHTML = ingredients.map((i) => `
+        <tr>
+          <td class="px-4 py-3 font-semibold">${i.name}</td>
+          <td class="px-4 py-3">${Number(i.stockQty || 0)} ${i.unit || ""}</td>
+          <td class="px-4 py-3">${fmtRp(i.avgCost || 0)} / ${i.unit || ""}</td>
+          <td class="px-4 py-3 text-right font-bold">${fmtRp(Number(i.stockQty || 0) * Number(i.avgCost || 0))}</td>
+        </tr>`).join("");
     }
 
     function createRecipeRow(selectedId = "", qtyVal = "") {
@@ -708,9 +801,7 @@
       row.className = "grid grid-cols-1 sm:grid-cols-6 gap-2 items-center hpp-row";
       const select = document.createElement("select");
       select.className = "sm:col-span-3 rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm bg-white hpp-ing-select";
-      select.innerHTML = `<option value="">Pilih bahan...</option>` + ingredients.map((i) =>
-        `<option value="${i.id}" data-cost="${Number(i.avgCost || 0)}" ${i.id === selectedId ? "selected" : ""}>${i.name} (${fmtRp(i.avgCost)}/${i.unit || "unit"})</option>`
-      ).join("");
+      select.innerHTML = `<option value="">Pilih bahan...</option>` + ingredients.map((i) => `<option value="${i.id}" data-cost="${Number(i.avgCost || 0)}" ${i.id === selectedId ? "selected" : ""}>${i.name} (${fmtRp(i.avgCost)}/${i.unit || "unit"})</option>`).join("");
       const qty = document.createElement("input");
       qty.type = "number"; qty.min = "0"; qty.step = "any"; qty.placeholder = "Qty pakai"; qty.value = qtyVal;
       qty.className = "sm:col-span-2 rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm hpp-qty-input";
@@ -725,10 +816,7 @@
     }
 
     function refreshRecipeSelects() {
-      const current = [...hppRowsEl.querySelectorAll(".hpp-row")].map((r) => ({
-        id: r.querySelector(".hpp-ing-select").value,
-        qty: r.querySelector(".hpp-qty-input").value
-      }));
+      const current = [...hppRowsEl.querySelectorAll(".hpp-row")].map((r) => ({ id: r.querySelector(".hpp-ing-select").value, qty: r.querySelector(".hpp-qty-input").value }));
       hppRowsEl.innerHTML = "";
       if (!current.length) createRecipeRow();
       else current.forEach((c) => createRecipeRow(c.id, c.qty));
@@ -756,14 +844,9 @@
     function renderProducts() {
       const q = (prodSearch.value || "").trim().toLowerCase();
       const filtered = products.filter((p) => !q || String(p.name || "").toLowerCase().includes(q));
-      if (!filtered.length) {
-        prodTbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada produk.</td></tr>`;
-        return;
-      }
+      if (!filtered.length) { prodTbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada produk.</td></tr>`; return; }
       prodTbody.innerHTML = filtered.map((p) => {
-        const cost = Number(p.hppCost || 0);
-        const sell = Number(p.sellPrice || 0);
-        const profit = sell - cost;
+        const cost = Number(p.hppCost || 0), sell = Number(p.sellPrice || 0), profit = sell - cost;
         const margin = sell > 0 ? ((profit / sell) * 100).toFixed(0) : "0";
         const active = p.active !== false;
         return `
@@ -783,24 +866,87 @@
 
     function renderOrders() {
       ordersCount.textContent = `${openOrders.length} pesanan`;
-      if (!openOrders.length) {
-        ordersTbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Tidak ada pesanan terbuka.</td></tr>`;
-        return;
-      }
-      ordersTbody.innerHTML = openOrders.map((o) => {
-        const itemsText = (o.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ");
+      if (!openOrders.length) { ordersTbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Tidak ada pesanan terbuka.</td></tr>`; return; }
+      ordersTbody.innerHTML = openOrders.map((o) => `
+        <tr>
+          <td class="px-4 py-3"><div class="font-semibold">${o.label || "Pesanan"}</div><div class="text-[11px] text-[#6B5B50]">${o.memberPhone || "-"}</div></td>
+          <td class="px-4 py-3 text-xs">${(o.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ") || "-"}</td>
+          <td class="px-4 py-3 text-xs">${fmtRp(o.discount || 0)}</td>
+          <td class="px-4 py-3 font-bold">${fmtRp(o.total || 0)}</td>
+          <td class="px-4 py-3 text-right space-x-1">
+            <button type="button" data-pay-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">Lunasi</button>
+            <button type="button" data-cancel-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Batal & Balik Stok</button>
+          </td>
+        </tr>`).join("");
+    }
+
+    function renderHistory() {
+      const q = (historySearch.value || "").trim().toLowerCase();
+      const filtered = sales.filter((s) => {
+        if (historyFilter === "paid" && s.paymentStatus !== "paid") return false;
+        if (historyFilter === "unpaid" && s.paymentStatus !== "unpaid") return false;
+        if (!q) return true;
+        return String(s.label || "").toLowerCase().includes(q) || String(s.memberPhone || "").toLowerCase().includes(q);
+      });
+      if (!filtered.length) { historyTbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Tidak ada transaksi.</td></tr>`; return; }
+      historyTbody.innerHTML = filtered.map((s) => {
+        const isPaid = s.paymentStatus === "paid";
         return `
           <tr>
-            <td class="px-4 py-3"><div class="font-semibold">${o.label || "Pesanan"}</div><div class="text-[11px] text-[#6B5B50]">${o.memberPhone || "-"}</div></td>
-            <td class="px-4 py-3 text-xs">${itemsText || "-"}</td>
-            <td class="px-4 py-3 text-xs">${fmtRp(o.discount || 0)}</td>
-            <td class="px-4 py-3 font-bold">${fmtRp(o.total || 0)}</td>
-            <td class="px-4 py-3 text-right space-x-1">
-              <button type="button" data-pay-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">Lunasi</button>
-              <button type="button" data-cancel-order="${o.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Batal & Balik Stok</button>
-            </td>
+            <td class="px-4 py-3"><div class="font-semibold">${s.label || "Transaksi"}</div><div class="text-[11px] text-[#6B5B50]">${s.txDate || ""} • ${s.memberPhone || "-"}</div></td>
+            <td class="px-4 py-3 text-xs">${(s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ") || "-"}</td>
+            <td class="px-4 py-3 text-xs uppercase">${s.paymentMethod || "-"}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${isPaid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${isPaid ? "Lunas" : "Piutang"}</span></td>
+            <td class="px-4 py-3"><div class="font-bold">${fmtRp(s.total || 0)}</div><div class="text-[11px] text-emerald-700">Profit: ${fmtRp(s.profit || 0)}</div></td>
+            <td class="px-4 py-3 text-right">${!isPaid ? `<button type="button" data-settle-sale="${s.id}" class="px-2.5 py-1 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">Lunasi Piutang</button>` : "-"}</td>
           </tr>`;
       }).join("");
+    }
+
+    function renderReports() {
+      const dStr = repDate.value || todayStr();
+      const mStr = repMonth.value || monthStr();
+
+      const paidSales = sales.filter((s) => s.paymentStatus === "paid");
+      const unpaidSales = sales.filter((s) => s.paymentStatus !== "paid");
+
+      const dayOmset = paidSales.filter((s) => s.txDate === dStr).reduce((sum, s) => sum + Number(s.total || 0), 0);
+      const monthSales = paidSales.filter((s) => String(s.txDate || "").startsWith(mStr));
+      const monthOmset = monthSales.reduce((sum, s) => sum + Number(s.total || 0), 0);
+      const monthProfit = monthSales.reduce((sum, s) => sum + Number(s.profit || 0), 0);
+      const receivable = unpaidSales.reduce((sum, s) => sum + Number(s.receivableAmount ?? s.total ?? 0), 0);
+
+      const cashIn = cashMovements.filter((c) => c.type === "in").reduce((sum, c) => sum + Number(c.amount || 0), 0);
+      const cashOut = cashMovements.filter((c) => c.type === "out").reduce((sum, c) => sum + Number(c.amount || 0), 0);
+
+      document.getElementById("rep-day-omset").textContent = fmtRp(dayOmset);
+      document.getElementById("rep-month-omset").textContent = fmtRp(monthOmset);
+      document.getElementById("rep-receivable").textContent = fmtRp(receivable);
+      document.getElementById("rep-month-profit").textContent = fmtRp(monthProfit);
+      document.getElementById("rep-cash-io").textContent = `${fmtRp(cashIn)} / ${fmtRp(cashOut)}`;
+      document.getElementById("rep-cash-net").textContent = fmtRp(cashIn - cashOut);
+
+      // Produk terlaris bulan terpilih
+      const topMap = new Map();
+      for (const s of sales.filter((x) => String(x.txDate || "").startsWith(mStr))) {
+        for (const it of s.items || []) {
+          const cur = topMap.get(it.name) || { name: it.name, qty: 0, omset: 0 };
+          cur.qty += Number(it.qty || 0);
+          cur.omset += Number(it.qty || 0) * Number(it.sellPrice || 0);
+          topMap.set(it.name, cur);
+        }
+      }
+      const topList = [...topMap.values()].sort((a, b) => b.qty - a.qty).slice(0, 10);
+      const topTbody = document.getElementById("top-products-tbody");
+      topTbody.innerHTML = topList.length
+        ? topList.map((t) => `<tr><td class="px-4 py-2 font-medium">${t.name}</td><td class="px-4 py-2 text-right">${t.qty}</td><td class="px-4 py-2 text-right font-semibold">${fmtRp(t.omset)}</td></tr>`).join("")
+        : `<tr><td colspan="3" class="px-4 py-5 text-center text-xs text-[#7A6B60]">Belum ada data bulan ini.</td></tr>`;
+
+      cashList.innerHTML = cashMovements.slice(0, 30).map((c) => `
+        <div class="py-2 flex items-center justify-between gap-2">
+          <div><div class="font-medium">${c.note || c.source || "Kas"}</div><div class="text-[11px] text-[#6B5B50]">${c.txDate || ""} • ${c.method || "cash"}</div></div>
+          <span class="font-bold ${c.type === "in" ? "text-emerald-700" : "text-red-700"}">${c.type === "in" ? "+" : "-"}${fmtRp(c.amount)}</span>
+        </div>`).join("") || `<p class="py-4 text-center text-[#7A6B60]">Belum ada mutasi kas.</p>`;
     }
 
     function renderCustomers() {
@@ -809,14 +955,9 @@
       document.getElementById("cust-stat-max").textContent = String(maxStamps);
       const q = (custSearch.value || "").trim().toLowerCase();
       const filtered = customers.filter((c) => !q || String(c.name || "").toLowerCase().includes(q) || String(c.phone || c.id || "").toLowerCase().includes(q));
-      if (!filtered.length) {
-        custTbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada pelanggan.</td></tr>`;
-        return;
-      }
+      if (!filtered.length) { custTbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-[#7A6B60]">Belum ada pelanggan.</td></tr>`; return; }
       custTbody.innerHTML = filtered.map((c) => {
-        const stamps = Number(c.stamps || 0);
-        const claims = Number(c.claims || 0);
-        const canClaim = stamps >= maxStamps;
+        const stamps = Number(c.stamps || 0), claims = Number(c.claims || 0), canClaim = stamps >= maxStamps;
         return `
           <tr data-cust-id="${c.id}">
             <td class="px-4 py-3"><div class="font-semibold">${c.name || "Pelanggan"}</div><div class="text-xs text-[#6B5B50]">${c.phone || c.id}</div></td>
@@ -835,34 +976,31 @@
 
     async function startData() {
       await ensureAuth();
-      [unsubIng, unsubProd, unsubOrders, unsubCust, unsubSettings].forEach((u) => u && u());
+      [unsubIng, unsubProd, unsubOrders, unsubSales, unsubCash, unsubCust, unsubSettings].forEach((u) => u && u());
 
       unsubSettings = onSnapshot(doc(db, "settings", "loyalty"), (snap) => {
-        if (snap.exists()) {
-          maxStamps = Math.max(1, Number(snap.data().maxStamps || 10));
-          custMaxInput.value = String(maxStamps);
-          renderCustomers();
-        }
+        if (snap.exists()) { maxStamps = Math.max(1, Number(snap.data().maxStamps || 10)); custMaxInput.value = String(maxStamps); renderCustomers(); }
       });
-
       unsubIng = onSnapshot(collection(db, "ingredients"), (snap) => {
         ingredients = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "id"));
-        renderIngredients();
-        refreshRecipeSelects();
+        renderIngredients(); refreshRecipeSelects();
       });
-
       unsubProd = onSnapshot(collection(db, "products"), (snap) => {
         products = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "id"));
-        renderProducts();
-        renderPosProducts();
+        renderProducts(); renderPosProducts();
       });
-
       unsubOrders = onSnapshot(collection(db, "open_orders"), (snap) => {
         openOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((o) => o.status !== "paid");
-        renderOrders();
-        renderMergeList();
+        renderOrders(); renderMergeList();
       });
-
+      unsubSales = onSnapshot(collection(db, "sales"), (snap) => {
+        sales = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.txDate || "").localeCompare(String(a.txDate || "")));
+        renderHistory(); renderReports();
+      });
+      unsubCash = onSnapshot(collection(db, "cash_movements"), (snap) => {
+        cashMovements = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.txDate || "").localeCompare(String(a.txDate || "")));
+        renderReports();
+      });
       unsubCust = onSnapshot(collection(db, "customers"), (snap) => {
         customers = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "id"));
         renderCustomers();
@@ -870,14 +1008,23 @@
     }
 
     function openApp() {
-      pinGate.classList.add("hidden");
-      posApp.classList.remove("hidden");
+      pinGate.classList.add("hidden"); posApp.classList.remove("hidden");
       startData().catch((err) => { console.error(err); showToast("Gagal memuat Firestore."); });
     }
 
     document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => setActiveTab(b.dataset.tab)));
     document.querySelectorAll(".pos-mode-btn").forEach((b) => b.addEventListener("click", () => setOrderMode(b.dataset.mode)));
+    document.querySelectorAll(".hfilter-btn").forEach((b) => b.addEventListener("click", () => {
+      historyFilter = b.dataset.hfilter;
+      document.querySelectorAll(".hfilter-btn").forEach((x) => {
+        x.className = "hfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold " + (x === b ? "bg-[#5C4033] text-white" : "bg-[#F5F0E6] text-[#3D2B22]");
+      });
+      renderHistory();
+    }));
+
     posSearch.addEventListener("input", renderPosProducts);
+    historySearch.addEventListener("input", renderHistory);
+    [repDate, repMonth].forEach((el) => el.addEventListener("change", renderReports));
     [posDiscountEl, posMethodEl, posPaidEl].forEach((el) => el.addEventListener("input", renderCart));
     document.getElementById("pos-clear").addEventListener("click", () => { cart = []; posDiscountEl.value = "0"; posPaidEl.value = "0"; renderCart(); });
 
@@ -899,19 +1046,13 @@
       const sellPrice = Math.max(0, Number(document.getElementById("pos-manual-price").value || 0));
       if (!name || sellPrice <= 0) return;
       cart.push({ productId: "", name, sellPrice, hppCost, recipe: [], qty: 1 });
-      posManualForm.reset();
-      renderCart();
+      posManualForm.reset(); renderCart();
     });
 
     posCartEl.addEventListener("click", (e) => {
-      const inc = e.target.closest("[data-inc]");
-      const dec = e.target.closest("[data-dec]");
+      const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
       if (inc) cart[Number(inc.dataset.inc)].qty += 1;
-      else if (dec) {
-        const idx = Number(dec.dataset.dec);
-        if (cart[idx].qty > 1) cart[idx].qty -= 1;
-        else cart.splice(idx, 1);
-      }
+      else if (dec) { const idx = Number(dec.dataset.dec); if (cart[idx].qty > 1) cart[idx].qty -= 1; else cart.splice(idx, 1); }
       renderCart();
     });
 
@@ -928,16 +1069,13 @@
         const needEntries = collectIngredientUsage(extraCart);
 
         await runTransaction(db, async (tx) => {
-          // 1. SEMUA READ DULU
           const orderSnaps = await Promise.all(selectedIds.map((oid) => tx.get(doc(db, "open_orders", oid))));
           const ingSnaps = await Promise.all(needEntries.map(([ingId]) => tx.get(doc(db, "ingredients", ingId))));
 
-          // 2. BARU SEMUA WRITE
           ingSnaps.forEach((snap, idx) => {
             if (!snap.exists()) return;
             const [ingId, usedQty] = needEntries[idx];
-            const cur = Number(snap.data().stockQty || 0);
-            tx.update(doc(db, "ingredients", ingId), { stockQty: Math.max(0, cur - usedQty), updatedAt: serverTimestamp() });
+            tx.update(doc(db, "ingredients", ingId), { stockQty: Math.max(0, Number(snap.data().stockQty || 0) - usedQty), updatedAt: serverTimestamp() });
           });
 
           const mergedItems = [...extraCart];
@@ -960,118 +1098,47 @@
           const finalLabel = label || mergedLabels.join(" + ");
 
           if (mergePayMode === "keep_open") {
-            tx.set(doc(collection(db, "open_orders")), {
-              label: finalLabel,
-              memberPhone: phoneId || "",
-              items: mergedItems,
-              subtotal, discount, total, totalCost,
-              stockDeducted: true,
-              status: "unpaid",
-              outlet: OUTLET_ID,
-              createdAt: serverTimestamp()
-            });
+            tx.set(doc(collection(db, "open_orders")), { label: finalLabel, memberPhone: phoneId || "", items: mergedItems, subtotal, discount, total, totalCost, stockDeducted: true, status: "unpaid", outlet: OUTLET_ID, createdAt: serverTimestamp() });
           } else {
             const isCredit = mergePayMode === "credit";
             tx.set(doc(collection(db, "sales")), {
-              txDate,
-              orderType: "merged",
-              label: finalLabel,
-              items: mergedItems,
-              subtotal, discount, total, totalCost,
-              profit: total - totalCost,
-              paymentMethod: isCredit ? "credit" : mergePayMode,
-              paymentStatus: isCredit ? "unpaid" : "paid",
-              paidAmount: isCredit ? 0 : total,
-              receivableAmount: isCredit ? total : 0,
-              memberPhone: phoneId || "",
-              stockDeducted: true,
-              outlet: OUTLET_ID,
-              createdAt: serverTimestamp()
+              txDate, orderType: "merged", label: finalLabel, items: mergedItems, subtotal, discount, total, totalCost, profit: total - totalCost,
+              paymentMethod: isCredit ? "credit" : mergePayMode, paymentStatus: isCredit ? "unpaid" : "paid",
+              paidAmount: isCredit ? 0 : total, receivableAmount: isCredit ? total : 0, memberPhone: phoneId || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
             });
             if (!isCredit && total > 0) {
-              tx.set(doc(collection(db, "cash_movements")), {
-                type: "in",
-                source: "pos_merge",
-                method: mergePayMode === "cash" ? "cash" : "non_cash",
-                amount: total,
-                note: `Gabung & bayar: ${finalLabel}`,
-                txDate,
-                outlet: OUTLET_ID,
-                createdAt: serverTimestamp()
-              });
+              tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "pos_merge", method: mergePayMode === "cash" ? "cash" : "non_cash", amount: total, note: `Gabung & bayar: ${finalLabel}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
             }
           }
         });
-
-        cart = [];
-        posDiscountEl.value = "0";
-        document.getElementById("pos-label").value = "";
-        renderCart();
-        showToast("Pesanan berhasil digabung.");
+        cart = []; posDiscountEl.value = "0"; document.getElementById("pos-label").value = ""; renderCart(); showToast("Pesanan berhasil digabung.");
         return;
       }
 
       if (!cart.length) return showToast("Keranjang masih kosong.");
       const t = calcCart();
       const cartSnapshot = cart.map((c) => ({ ...c }));
-
-      if (orderMode === "direct" && posMethodEl.value === "cash" && t.paid < t.total) {
-        return showToast("Uang diterima kurang dari total.");
-      }
+      if (orderMode === "direct" && posMethodEl.value === "cash" && t.paid < t.total) return showToast("Uang diterima kurang dari total.");
 
       await runTransaction(db, async (tx) => {
         await deductIngredientsInTx(tx, cartSnapshot);
-
         if (orderMode === "order") {
           tx.set(doc(collection(db, "open_orders")), {
             label: label || `Order ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`,
-            memberPhone: phoneId || "",
-            items: cartSnapshot,
-            subtotal: t.subtotal,
-            discount: t.discount,
-            total: t.total,
-            totalCost: t.totalCost,
-            stockDeducted: true,
-            status: "unpaid",
-            outlet: OUTLET_ID,
-            createdAt: serverTimestamp()
+            memberPhone: phoneId || "", items: cartSnapshot, subtotal: t.subtotal, discount: t.discount, total: t.total, totalCost: t.totalCost,
+            stockDeducted: true, status: "unpaid", outlet: OUTLET_ID, createdAt: serverTimestamp()
           });
           return;
         }
-
         const isCredit = orderMode === "credit";
         const method = isCredit ? "credit" : posMethodEl.value;
         tx.set(doc(collection(db, "sales")), {
-          txDate,
-          orderType: isCredit ? "credit" : "direct",
-          label: label || "",
-          items: cartSnapshot,
-          subtotal: t.subtotal,
-          discount: t.discount,
-          total: t.total,
-          totalCost: t.totalCost,
-          profit: t.profit,
-          paymentMethod: method,
-          paymentStatus: isCredit ? "unpaid" : "paid",
-          paidAmount: isCredit ? 0 : t.total,
-          receivableAmount: isCredit ? t.total : 0,
-          memberPhone: phoneId || "",
-          stockDeducted: true,
-          outlet: OUTLET_ID,
-          createdAt: serverTimestamp()
+          txDate, orderType: isCredit ? "credit" : "direct", label: label || "", items: cartSnapshot, subtotal: t.subtotal, discount: t.discount, total: t.total, totalCost: t.totalCost, profit: t.profit,
+          paymentMethod: method, paymentStatus: isCredit ? "unpaid" : "paid", paidAmount: isCredit ? 0 : t.total, receivableAmount: isCredit ? t.total : 0,
+          memberPhone: phoneId || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
         });
-
         if (!isCredit && t.total > 0) {
-          tx.set(doc(collection(db, "cash_movements")), {
-            type: "in",
-            source: "pos_direct",
-            method: method === "cash" ? "cash" : "non_cash",
-            amount: t.total,
-            note: label ? `Penjualan: ${label}` : "Penjualan kasir langsung",
-            txDate,
-            outlet: OUTLET_ID,
-            createdAt: serverTimestamp()
-          });
+          tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "pos_direct", method: method === "cash" ? "cash" : "non_cash", amount: t.total, note: label ? `Penjualan: ${label}` : "Penjualan kasir langsung", txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
         }
       });
 
@@ -1081,60 +1148,30 @@
         await writeCustomerLog(member.id, "STAMP_ADD", `+1 stempel otomatis POS (${fmtRp(t.total)})`);
       }
 
-      cart = [];
-      posDiscountEl.value = "0";
-      posPaidEl.value = "0";
-      document.getElementById("pos-label").value = "";
-      document.getElementById("pos-phone").value = "";
-      renderCart();
+      cart = []; posDiscountEl.value = "0"; posPaidEl.value = "0"; document.getElementById("pos-label").value = ""; document.getElementById("pos-phone").value = ""; renderCart();
       showToast(orderMode === "order" ? "Pesanan disimpan & stok terpotong." : orderMode === "credit" ? "Piutang dicatat & stok terpotong." : "Transaksi lunas & stok terpotong.");
     });
 
     ordersTbody.addEventListener("click", async (e) => {
-      const payBtn = e.target.closest("[data-pay-order]");
-      const cancelBtn = e.target.closest("[data-cancel-order]");
+      const payBtn = e.target.closest("[data-pay-order]"), cancelBtn = e.target.closest("[data-cancel-order]");
       if (payBtn) {
         const oid = payBtn.dataset.payOrder;
         const method = prompt("Metode bayar (cash / qris / transfer):", "cash");
         if (!method) return;
         const normMethod = ["cash", "qris", "transfer"].includes(method.toLowerCase()) ? method.toLowerCase() : "cash";
         const txDate = todayStr();
-
         await runTransaction(db, async (tx) => {
           const ref = doc(db, "open_orders", oid);
           const snap = await tx.get(ref);
           if (!snap.exists()) return;
           const d = snap.data();
           tx.set(doc(collection(db, "sales")), {
-            txDate,
-            orderType: "order_paid",
-            label: d.label || "",
-            items: d.items || [],
-            subtotal: Number(d.subtotal || 0),
-            discount: Number(d.discount || 0),
-            total: Number(d.total || 0),
-            totalCost: Number(d.totalCost || 0),
-            profit: Number(d.total || 0) - Number(d.totalCost || 0),
-            paymentMethod: normMethod,
-            paymentStatus: "paid",
-            paidAmount: Number(d.total || 0),
-            receivableAmount: 0,
-            memberPhone: d.memberPhone || "",
-            stockDeducted: true,
-            outlet: OUTLET_ID,
-            createdAt: serverTimestamp()
+            txDate, orderType: "order_paid", label: d.label || "", items: d.items || [], subtotal: Number(d.subtotal || 0), discount: Number(d.discount || 0),
+            total: Number(d.total || 0), totalCost: Number(d.totalCost || 0), profit: Number(d.total || 0) - Number(d.totalCost || 0),
+            paymentMethod: normMethod, paymentStatus: "paid", paidAmount: Number(d.total || 0), receivableAmount: 0, memberPhone: d.memberPhone || "", stockDeducted: true, outlet: OUTLET_ID, createdAt: serverTimestamp()
           });
           if (Number(d.total || 0) > 0) {
-            tx.set(doc(collection(db, "cash_movements")), {
-              type: "in",
-              source: "order_settlement",
-              method: normMethod === "cash" ? "cash" : "non_cash",
-              amount: Number(d.total || 0),
-              note: `Pelunasan pesanan: ${d.label || oid}`,
-              txDate,
-              outlet: OUTLET_ID,
-              createdAt: serverTimestamp()
-            });
+            tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "order_settlement", method: normMethod === "cash" ? "cash" : "non_cash", amount: Number(d.total || 0), note: `Pelunasan pesanan: ${d.label || oid}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
           }
           tx.delete(ref);
         });
@@ -1153,6 +1190,41 @@
       }
     });
 
+    historyTbody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-settle-sale]");
+      if (!btn) return;
+      const saleId = btn.dataset.settleSale;
+      const method = prompt("Metode pelunasan piutang (cash / qris / transfer):", "cash");
+      if (!method) return;
+      const normMethod = ["cash", "qris", "transfer"].includes(method.toLowerCase()) ? method.toLowerCase() : "cash";
+      const txDate = todayStr();
+
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "sales", saleId);
+        const snap = await tx.get(ref);
+        if (!snap.exists()) return;
+        const d = snap.data();
+        if (d.paymentStatus === "paid") return;
+        const amt = Number(d.receivableAmount ?? d.total ?? 0);
+        tx.update(ref, { paymentStatus: "paid", paymentMethod: normMethod, paidAmount: amt, receivableAmount: 0, settledAt: serverTimestamp() });
+        if (amt > 0) {
+          tx.set(doc(collection(db, "cash_movements")), { type: "in", source: "credit_settlement", method: normMethod === "cash" ? "cash" : "non_cash", amount: amt, note: `Pelunasan piutang: ${d.label || saleId}`, txDate, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+        }
+      });
+      showToast("Piutang berhasil dilunasi.");
+    });
+
+    cashForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const type = document.getElementById("cash-type").value;
+      const amount = Math.max(0, Number(document.getElementById("cash-amount").value || 0));
+      const note = document.getElementById("cash-note").value.trim();
+      if (!amount || !note) return;
+      await addDoc(collection(db, "cash_movements"), { type, source: "manual", method: "cash", amount, note, txDate: todayStr(), outlet: OUTLET_ID, createdAt: serverTimestamp() });
+      cashForm.reset();
+      showToast("Mutasi kas tersimpan.");
+    });
+
     hppAddRowBtn.addEventListener("click", () => createRecipeRow());
     hppSellInput.addEventListener("input", calcHppPreview);
     prodSearch.addEventListener("input", renderProducts);
@@ -1160,30 +1232,20 @@
 
     pinForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (pinInput.value.trim() === CASHIER_PIN) {
-        pinError.classList.add("hidden");
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ expiresAt: Date.now() + SESSION_TTL_MS }));
-        openApp();
-      } else {
-        pinError.textContent = "PIN kasir salah.";
-        pinError.classList.remove("hidden");
-      }
+      if (pinInput.value.trim() === CASHIER_PIN) { pinError.classList.add("hidden"); localStorage.setItem(SESSION_KEY, JSON.stringify({ expiresAt: Date.now() + SESSION_TTL_MS })); openApp(); }
+      else { pinError.textContent = "PIN kasir salah."; pinError.classList.remove("hidden"); }
     });
 
     logoutBtn.addEventListener("click", () => {
       localStorage.removeItem(SESSION_KEY);
-      [unsubIng, unsubProd, unsubOrders, unsubCust, unsubSettings].forEach((u) => u && u());
-      posApp.classList.add("hidden");
-      pinGate.classList.remove("hidden");
-      pinInput.value = "";
+      [unsubIng, unsubProd, unsubOrders, unsubSales, unsubCash, unsubCust, unsubSettings].forEach((u) => u && u());
+      posApp.classList.add("hidden"); pinGate.classList.remove("hidden"); pinInput.value = "";
     });
 
     ingForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = document.getElementById("ing-name").value.trim();
-      const unit = document.getElementById("ing-unit").value.trim();
-      const qty = Number(document.getElementById("ing-qty").value || 0);
-      const totalCost = Number(document.getElementById("ing-cost").value || 0);
+      const name = document.getElementById("ing-name").value.trim(), unit = document.getElementById("ing-unit").value.trim();
+      const qty = Number(document.getElementById("ing-qty").value || 0), totalCost = Number(document.getElementById("ing-cost").value || 0);
       const recordCash = document.getElementById("ing-record-cash").checked;
       if (!name || !unit || qty <= 0) return;
       const existing = ingredients.find((i) => i.name.toLowerCase() === name.toLowerCase());
@@ -1192,8 +1254,7 @@
         const ref = doc(db, "ingredients", existing.id);
         await runTransaction(db, async (tx) => {
           const snap = await tx.get(ref);
-          const curQty = Number(snap.data()?.stockQty || 0);
-          const curAvg = Number(snap.data()?.avgCost || 0);
+          const curQty = Number(snap.data()?.stockQty || 0), curAvg = Number(snap.data()?.avgCost || 0);
           const nextQty = curQty + qty;
           const nextAvg = nextQty > 0 ? ((curQty * curAvg) + totalCost) / nextQty : unitPrice;
           tx.update(ref, { stockQty: nextQty, avgCost: nextAvg, unit, updatedAt: serverTimestamp() });
@@ -1201,23 +1262,16 @@
       } else {
         await addDoc(collection(db, "ingredients"), { name, unit, stockQty: qty, avgCost: unitPrice, outlet: OUTLET_ID, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
       }
-      if (recordCash && totalCost > 0) {
-        await addDoc(collection(db, "cash_movements"), { type: "out", source: "ingredient_buy", method: "cash", amount: totalCost, note: `Beli bahan: ${name} (${qty} ${unit})`, txDate: todayStr(), outlet: OUTLET_ID, createdAt: serverTimestamp() });
-      }
-      ingForm.reset();
-      document.getElementById("ing-record-cash").checked = true;
-      showToast("Stok bahan tersimpan.");
+      if (recordCash && totalCost > 0) await addDoc(collection(db, "cash_movements"), { type: "out", source: "ingredient_buy", method: "cash", amount: totalCost, note: `Beli bahan: ${name} (${qty} ${unit})`, txDate: todayStr(), outlet: OUTLET_ID, createdAt: serverTimestamp() });
+      ingForm.reset(); document.getElementById("ing-record-cash").checked = true; showToast("Stok bahan tersimpan.");
     });
 
     hppForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = hppNameInput.value.trim();
-      const sellPrice = Number(hppSellInput.value || 0);
-      const recipe = [];
+      const name = hppNameInput.value.trim(), sellPrice = Number(hppSellInput.value || 0), recipe = [];
       let hppCost = 0;
       for (const r of hppRowsEl.querySelectorAll(".hpp-row")) {
-        const ingredientId = r.querySelector(".hpp-ing-select").value;
-        const qty = Number(r.querySelector(".hpp-qty-input").value || 0);
+        const ingredientId = r.querySelector(".hpp-ing-select").value, qty = Number(r.querySelector(".hpp-qty-input").value || 0);
         if (!ingredientId || qty <= 0) continue;
         const ing = ingredients.find((i) => i.id === ingredientId);
         const unitCost = Number(ing?.avgCost || 0);
@@ -1226,50 +1280,36 @@
       }
       if (!name) return;
       await addDoc(collection(db, "products"), { name, sellPrice, hppCost, profit: sellPrice - hppCost, recipe, active: true, outlet: OUTLET_ID, createdAt: serverTimestamp() });
-      hppNameInput.value = ""; hppSellInput.value = ""; hppRowsEl.innerHTML = "";
-      createRecipeRow(); calcHppPreview();
-      showToast(`Produk "${name}" & HPP tersimpan.`);
+      hppNameInput.value = ""; hppSellInput.value = ""; hppRowsEl.innerHTML = ""; createRecipeRow(); calcHppPreview(); showToast(`Produk "${name}" & HPP tersimpan.`);
     });
 
     prodForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = document.getElementById("prod-name").value.trim();
-      const hppCost = Number(document.getElementById("prod-cost").value || 0);
-      const sellPrice = Number(document.getElementById("prod-price").value || 0);
+      const name = document.getElementById("prod-name").value.trim(), hppCost = Number(document.getElementById("prod-cost").value || 0), sellPrice = Number(document.getElementById("prod-price").value || 0);
       if (!name) return;
       await addDoc(collection(db, "products"), { name, hppCost, sellPrice, profit: sellPrice - hppCost, recipe: [], active: true, outlet: OUTLET_ID, createdAt: serverTimestamp() });
-      prodForm.reset();
-      showToast("Produk tersimpan.");
+      prodForm.reset(); showToast("Produk tersimpan.");
     });
 
     prodTbody.addEventListener("click", async (e) => {
-      const toggleBtn = e.target.closest("[data-toggle-prod]");
-      const delBtn = e.target.closest("[data-del-prod]");
-      if (toggleBtn) {
-        await updateDoc(doc(db, "products", toggleBtn.dataset.toggleProd), { active: toggleBtn.dataset.active !== "true" });
-        showToast("Status produk diperbarui.");
-      } else if (delBtn && confirm("Hapus produk ini?")) {
-        await deleteDoc(doc(db, "products", delBtn.dataset.delProd));
-        showToast("Produk dihapus.");
-      }
+      const toggleBtn = e.target.closest("[data-toggle-prod]"), delBtn = e.target.closest("[data-del-prod]");
+      if (toggleBtn) { await updateDoc(doc(db, "products", toggleBtn.dataset.toggleProd), { active: toggleBtn.dataset.active !== "true" }); showToast("Status produk diperbarui."); }
+      else if (delBtn && confirm("Hapus produk ini?")) { await deleteDoc(doc(db, "products", delBtn.dataset.delProd)); showToast("Produk dihapus."); }
     });
 
     custSaveMax.addEventListener("click", async () => {
       const nextMax = Math.max(1, Math.min(50, Number(custMaxInput.value || 10)));
       await setDoc(doc(db, "settings", "loyalty"), { maxStamps: nextMax }, { merge: true });
-      maxStamps = nextMax; renderCustomers();
-      showToast(`Target reward: ${nextMax}`);
+      maxStamps = nextMax; renderCustomers(); showToast(`Target reward: ${nextMax}`);
     });
 
     custAddForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const phoneId = digitsOnly(document.getElementById("cust-phone").value.trim());
-      const name = document.getElementById("cust-name").value.trim();
+      const phoneId = digitsOnly(document.getElementById("cust-phone").value.trim()), name = document.getElementById("cust-name").value.trim();
       if (!phoneId || !name) return;
       await setDoc(doc(db, "customers", phoneId), { phone: phoneId, phoneNormalized: normalizeWaPhone(phoneId), name, stamps: 0, claims: 0, updatedAt: serverTimestamp(), createdAt: serverTimestamp() }, { merge: true });
       await writeCustomerLog(phoneId, "REGISTER", "Member terdaftar: " + name);
-      custAddForm.reset();
-      showToast(`Member ${name} tersimpan.`);
+      custAddForm.reset(); showToast(`Member ${name} tersimpan.`);
     });
 
     custTbody.addEventListener("click", async (e) => {
@@ -1278,24 +1318,18 @@
       const id = btn.closest("tr[data-cust-id]")?.dataset?.custId;
       const cust = customers.find((c) => c.id === id);
       if (!cust) return;
-      const act = btn.dataset.cact;
-      const ref = doc(db, "customers", id);
+      const act = btn.dataset.cact, ref = doc(db, "customers", id);
       if (act === "plus") { await updateDoc(ref, { stamps: increment(1), updatedAt: serverTimestamp() }); await writeCustomerLog(id, "STAMP_ADD", "+1 stempel oleh kasir"); }
       else if (act === "minus") { await updateDoc(ref, { stamps: Math.max(0, Number(cust.stamps || 0) - 1), updatedAt: serverTimestamp() }); await writeCustomerLog(id, "STAMP_SUB", "-1 stempel oleh kasir"); }
       else if (act === "claim" && Number(cust.stamps || 0) >= maxStamps) { await updateDoc(ref, { stamps: 0, claims: increment(1), updatedAt: serverTimestamp() }); await writeCustomerLog(id, "CLAIM", `Klaim reward (${maxStamps} stempel)`); }
       else if (act === "wa") { const res = openCustomerWhatsApp({ ...cust, maxStamps }, `${CARD_PORTAL_URL}?phone=${encodeURIComponent(cust.phone || id)}`); if (!res.ok) showToast(res.reason || "Nomor WA tidak valid."); }
       else if (act === "qr") {
-        const phoneVal = digitsOnly(cust.phone || id) || id;
-        const payload = `${CARD_PORTAL_URL}?phone=${encodeURIComponent(phoneVal)}`;
-        document.getElementById("qr-name").textContent = cust.name || "Pelanggan";
-        document.getElementById("qr-phone").textContent = phoneVal;
-        const canvas = document.getElementById("qr-canvas");
-        const fallback = document.getElementById("qr-fallback");
-        canvas.classList.add("hidden"); fallback.classList.add("hidden");
-        qrModal.classList.remove("hidden"); qrModal.classList.add("flex");
+        const phoneVal = digitsOnly(cust.phone || id) || id, payload = `${CARD_PORTAL_URL}?phone=${encodeURIComponent(phoneVal)}`;
+        document.getElementById("qr-name").textContent = cust.name || "Pelanggan"; document.getElementById("qr-phone").textContent = phoneVal;
+        const canvas = document.getElementById("qr-canvas"), fallback = document.getElementById("qr-fallback");
+        canvas.classList.add("hidden"); fallback.classList.add("hidden"); qrModal.classList.remove("hidden"); qrModal.classList.add("flex");
         try { if (window.QRCode?.toCanvas) { await window.QRCode.toCanvas(canvas, payload, { width: 200 }); canvas.classList.remove("hidden"); return; } } catch {}
-        fallback.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(payload)}`;
-        fallback.classList.remove("hidden");
+        fallback.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(payload)}`; fallback.classList.remove("hidden");
       }
     });
 
