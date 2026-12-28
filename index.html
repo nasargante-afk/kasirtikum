@@ -16,6 +16,8 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 </head>
 <body class="min-h-screen bg-[#FDFADF] text-[#2B1E18]">
+  <datalist id="member-datalist"></datalist>
+
   <!-- PIN Gate -->
   <section id="pin-gate" class="min-h-screen flex items-center justify-center p-4">
     <form id="pin-form" class="w-full max-w-sm bg-white rounded-2xl p-6 shadow border border-[#E2DACB] space-y-4">
@@ -56,7 +58,7 @@
         <div class="flex items-center gap-2">
           <a
             id="portal-pelanggan-link"
-            href="https://titikkumpulcoffee-afk.github.io/loyaltycard.tikum/index.html"
+            href="https://nasargante-afk.github.io/loyaltycard.tikum/index.html"
             target="_blank"
             rel="noopener"
             class="px-3 py-1.5 rounded-lg bg-[#5C4033] hover:bg-[#704F40] text-xs font-medium transition"
@@ -115,7 +117,7 @@
 
             <div class="grid grid-cols-2 gap-2">
               <input id="pos-label" type="text" placeholder="Meja / Nama pesanan" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-xs" />
-              <input id="pos-phone" type="tel" placeholder="No. WA member (opsional)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-xs" />
+              <input id="pos-phone" type="tel" list="member-datalist" autocomplete="off" placeholder="No. WA / scan QR member" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-xs" />
             </div>
 
             <div id="pos-cart" class="divide-y divide-[#EFEAE0] max-h-52 overflow-y-auto text-sm"></div>
@@ -541,7 +543,7 @@
       </div>
       <div>
         <label class="block text-xs text-[#6B5B50] mb-1">No. WA Member Terdaftar (opsional untuk stempel)</label>
-        <input id="pay-order-phone" type="tel" placeholder="08..." class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+        <input id="pay-order-phone" type="tel" list="member-datalist" autocomplete="off" placeholder="08... atau scan QR" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
       </div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" data-pay-choice="cash" class="pay-choice-btn py-2.5 rounded-xl text-xs font-bold bg-[#5C4033] text-white">Tunai</button>
@@ -568,7 +570,7 @@
       </div>
       <div>
         <label class="block text-xs text-[#6B5B50] mb-1">No. WA Member Terdaftar (opsional untuk stempel)</label>
-        <input id="settle-credit-phone" type="tel" placeholder="08..." class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+        <input id="settle-credit-phone" type="tel" list="member-datalist" autocomplete="off" placeholder="08... atau scan QR" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
       </div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" data-settle-choice="cash" class="settle-choice-btn py-2.5 rounded-xl text-xs font-bold bg-[#5C4033] text-white">Tunai</button>
@@ -715,7 +717,7 @@
       increment
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const CARD_PORTAL_URL = "https://titikkumpulcoffee-afk.github.io/loyaltycard.tikum/index.html";
+    const CARD_PORTAL_URL = "https://nasargante-afk.github.io/loyaltycard.tikum/index.html";
     const SESSION_KEY = "tikum_pos_session_v1";
     const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
     const CASHIER_PIN = "1234";
@@ -911,6 +913,61 @@
         return cands.some((x) => mCands.has(x));
       });
       return hit ? hit.id : null;
+    }
+
+    function extractPhoneFromInputOrUrl(rawValue) {
+      const trimmed = String(rawValue || "").trim();
+      if (!trimmed) return "";
+
+      if (trimmed.includes("phone=") || trimmed.includes("card=") || trimmed.includes("member=")) {
+        try {
+          const url = new URL(
+            trimmed.startsWith("http") ? trimmed : "https://example.com/" + trimmed.replace(/^[/?#]+/, "")
+          );
+          const qPhone =
+            url.searchParams.get("phone") ||
+            url.searchParams.get("card") ||
+            url.searchParams.get("member");
+          if (qPhone) return digitsOnly(qPhone);
+
+          const hashParams = new URLSearchParams(url.hash.replace(/^#/, ""));
+          const hPhone = hashParams.get("phone");
+          if (hPhone) return digitsOnly(hPhone);
+        } catch (_) {
+          const match = trimmed.match(/(?:phone|card|member)=([0-9+]+)/i);
+          if (match) return digitsOnly(match[1]);
+        }
+      }
+
+      return digitsOnly(trimmed);
+    }
+
+    function renderMemberDatalist() {
+      const listEl = document.getElementById("member-datalist");
+      if (!listEl) return;
+
+      listEl.replaceChildren();
+      customers.forEach((c) => {
+        const phoneVal = digitsOnly(c.phone || c.phoneNormalized || c.id || "");
+        if (!phoneVal) return;
+
+        const opt = document.createElement("option");
+        opt.value = phoneVal;
+        opt.label = `${c.name || "Pelanggan"} — ${phoneVal} (${Number(c.stamps || 0)}/${maxStamps})`;
+        listEl.appendChild(opt);
+      });
+    }
+
+    function bindPhoneAutocomplete(inputEl) {
+      if (!inputEl) return;
+      const applyExtracted = () => {
+        const cleaned = extractPhoneFromInputOrUrl(inputEl.value);
+        if (cleaned) {
+          const matchedId = findCustomerDocId(cleaned);
+          inputEl.value = matchedId || cleaned;
+        }
+      };
+      inputEl.addEventListener("change", applyExtracted);
     }
 
     function calcCart() {
@@ -1179,6 +1236,7 @@
       document.getElementById("cust-stat-members").textContent = String(customers.length);
       document.getElementById("cust-stat-stamps").textContent = String(customers.reduce((s, c) => s + Number(c.stamps || 0), 0));
       document.getElementById("cust-stat-max").textContent = String(maxStamps);
+      renderMemberDatalist();
       const q = (custSearch.value || "").trim().toLowerCase();
       const filtered = customers.filter((c) => !q || String(c.name || "").toLowerCase().includes(q) || String(c.phone || c.id || "").toLowerCase().includes(q));
       custTbody.innerHTML = filtered.length
@@ -1250,6 +1308,12 @@
       renderHistory();
     }));
 
+    [
+      document.getElementById("pos-phone"),
+      document.getElementById("pay-order-phone"),
+      document.getElementById("settle-credit-phone")
+    ].forEach(bindPhoneAutocomplete);
+
     posSearch.addEventListener("input", renderPosProducts);
     historySearch.addEventListener("input", renderHistory);
     [repDate, repMonth].forEach((el) => el.addEventListener("change", renderReports));
@@ -1286,7 +1350,7 @@
 
     posSubmitBtn.addEventListener("click", async () => {
       const label = document.getElementById("pos-label").value.trim();
-      const phoneId = digitsOnly(document.getElementById("pos-phone").value.trim());
+      const phoneId = extractPhoneFromInputOrUrl(document.getElementById("pos-phone").value.trim());
       const txDate = todayStr();
 
       if (orderMode === "merge") {
@@ -1482,7 +1546,7 @@
     orderPayForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const oid = document.getElementById("pay-order-id").value;
-      const phoneInput = digitsOnly(document.getElementById("pay-order-phone").value.trim());
+      const phoneInput = extractPhoneFromInputOrUrl(document.getElementById("pay-order-phone").value.trim());
       const ord = openOrders.find((o) => o.id === oid);
       const memberPhone = phoneInput || ord?.memberPhone || "";
       const custId = memberPhone ? findCustomerDocId(memberPhone) : null;
@@ -1560,7 +1624,7 @@
     settleCreditForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const saleId = document.getElementById("settle-credit-id").value;
-      const phoneInput = digitsOnly(document.getElementById("settle-credit-phone").value.trim());
+      const phoneInput = extractPhoneFromInputOrUrl(document.getElementById("settle-credit-phone").value.trim());
       const sale = sales.find((s) => s.id === saleId);
       const memberPhone = phoneInput || sale?.memberPhone || "";
       const custId = memberPhone ? findCustomerDocId(memberPhone) : null;
