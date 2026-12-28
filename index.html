@@ -1299,7 +1299,6 @@
         const custId = (mergePayMode !== "keep_open" && !isCredit && phoneId) ? findCustomerDocId(phoneId) : null;
 
         await runTransaction(db, async (tx) => {
-          // 1. SEMUA READ DI AWAL
           const orderSnaps = await Promise.all(selectedIds.map((oid) => tx.get(doc(db, "open_orders", oid))));
           const ingSnaps = await Promise.all(needEntries.map(([ingId]) => tx.get(doc(db, "ingredients", ingId))));
           const custRef = custId ? doc(db, "customers", custId) : null;
@@ -1316,7 +1315,6 @@
             for (const it of d.items || []) mergedItems.push(it);
           });
 
-          // 2. SEMUA WRITE SETELAH READ
           ingSnaps.forEach((snap, idx) => {
             if (!snap.exists()) return;
             const [ingId, usedQty] = needEntries[idx];
@@ -1377,12 +1375,10 @@
 
       let stampGiven = false;
       await runTransaction(db, async (tx) => {
-        // 1. SEMUA READ DI AWAL
         const ingSnaps = await Promise.all(needEntries.map(([ingId]) => tx.get(doc(db, "ingredients", ingId))));
         const custRef = custId ? doc(db, "customers", custId) : null;
         const custSnap = custRef ? await tx.get(custRef) : null;
 
-        // 2. SEMUA WRITE SETELAH READ
         ingSnaps.forEach((snap, idx) => {
           if (!snap.exists()) return;
           const [ingId, usedQty] = needEntries[idx];
@@ -1494,14 +1490,12 @@
       let stampGiven = false;
 
       await runTransaction(db, async (tx) => {
-        // 1. SEMUA READ DI AWAL
         const ref = doc(db, "open_orders", oid);
         const snap = await tx.get(ref);
         if (!snap.exists()) return;
         const custRef = custId ? doc(db, "customers", custId) : null;
         const custSnap = custRef ? await tx.get(custRef) : null;
 
-        // 2. SEMUA WRITE SETELAH READ
         const d = snap.data();
         const total = Number(d.total || 0);
         const finalPhone = phoneInput || d.memberPhone || "";
@@ -1574,14 +1568,12 @@
       let stampGiven = false;
 
       await runTransaction(db, async (tx) => {
-        // 1. SEMUA READ DI AWAL
         const ref = doc(db, "sales", saleId);
         const snap = await tx.get(ref);
         if (!snap.exists()) return;
         const custRef = custId ? doc(db, "customers", custId) : null;
         const custSnap = custRef ? await tx.get(custRef) : null;
 
-        // 2. SEMUA WRITE SETELAH READ
         const d = snap.data();
         if (d.paymentStatus === "paid") return;
         const amt = Number(d.receivableAmount ?? d.total ?? 0);
