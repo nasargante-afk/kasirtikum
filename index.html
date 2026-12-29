@@ -6,7 +6,7 @@
   <title>POS Kasir — Kopi Titik Kumpul</title>
   <link rel="icon" href="data:," />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <meta name="theme-color" content="#3D2B22" />
+  <meta name="theme-color" content="#800020" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -245,10 +245,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <input id="hpp-product-code" type="text" placeholder="Kode produk (cth: KPS-01)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm uppercase" />
               <select id="hpp-product-category" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm bg-white">
-                <option value="Kopi Susu">Kopi Susu (Kopi Klasik)</option>
-                <option value="Aren Coffee">Aren Coffee (Es Kopi)</option>
-                <option value="Coklat">Coklat (Powder)</option>
-                <option value="Tea Susu">Tea Susu (Tea)</option>
+                <option value="Kopi Klasik">Kopi Klasik</option>
+                <option value="Es Kopi">Es Kopi</option>
+                <option value="Non-Kopi">Non-Kopi</option>
+                <option value="Tea">Tea</option>
+                <option value="Snack">Snack</option>
                 <option value="Lainnya">Lainnya</option>
               </select>
               <input id="hpp-product-name" type="text" required placeholder="Nama produk (cth: Es Kopi Susu Tikum)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
@@ -304,12 +305,13 @@
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
             <input id="prod-code" type="text" placeholder="Kode (cth: PRD-01)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm uppercase" />
             <select id="prod-category" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm bg-white">
-              <option value="Kopi Susu">Kopi Susu (Kopi Klasik)</option>
-              <option value="Aren Coffee">Aren Coffee (Es Kopi)</option>
-              <option value="Coklat">Coklat (Powder)</option>
-              <option value="Tea Susu">Tea Susu (Tea)</option>
-              <option value="Lainnya">Lainnya</option>
-            </select>
+                <option value="Kopi Klasik">Kopi Klasik</option>
+                <option value="Es Kopi">Es Kopi</option>
+                <option value="Non-Kopi">Non-Kopi</option>
+                <option value="Tea">Tea</option>
+                <option value="Snack">Snack</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
             <input id="prod-name" type="text" required placeholder="Nama produk" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
             <input id="prod-cost" type="number" min="0" step="500" required placeholder="Harga beli / HPP (Rp)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
             <input id="prod-price" type="number" min="0" step="500" required placeholder="Harga jual (Rp)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
@@ -723,12 +725,13 @@
         <div>
           <label class="block text-xs text-[#6B5B50] mb-1">Kategori</label>
           <select id="edit-prod-category" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm bg-white">
-            <option value="Kopi Susu">Kopi Susu (Kopi Klasik)</option>
-            <option value="Aren Coffee">Aren Coffee (Es Kopi)</option>
-            <option value="Coklat">Coklat (Powder)</option>
-            <option value="Tea Susu">Tea Susu (Tea)</option>
-            <option value="Lainnya">Lainnya</option>
-          </select>
+                <option value="Kopi Klasik">Kopi Klasik</option>
+                <option value="Es Kopi">Es Kopi</option>
+                <option value="Non-Kopi">Non-Kopi</option>
+                <option value="Tea">Tea</option>
+                <option value="Snack">Snack</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
         </div>
       </div>
       <div>
@@ -893,10 +896,11 @@
     let activePosCategory = "ALL";
     const POS_CATEGORIES = [
       { key: "ALL", label: "Semua" },
-      { key: "Kopi Susu", label: "Kopi Susu (Kopi Klasik)" },
-      { key: "Aren Coffee", label: "Aren Coffee (Es Kopi)" },
-      { key: "Coklat", label: "Coklat (Powder)" },
-      { key: "Tea Susu", label: "Tea Susu (Tea)" },
+      { key: "Kopi Klasik", label: "Kopi Klasik" },
+      { key: "Es Kopi", label: "Es Kopi" },
+      { key: "Non-Kopi", label: "Non-Kopi" },
+      { key: "Tea", label: "Tea" },
+      { key: "Snack", label: "Snack" },
       { key: "Lainnya", label: "Lainnya" }
     ];
     let historyFilter = "all";
