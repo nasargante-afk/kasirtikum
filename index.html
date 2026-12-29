@@ -97,8 +97,9 @@
           <div class="lg:col-span-2 bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-sm font-bold text-[#2B1E18]">Buat Pesanan / Katalog Produk</h2>
-              <input id="pos-search" type="search" placeholder="Cari produk..." class="rounded-lg border border-[#D4CBB8] px-3 py-1.5 text-xs w-48" />
+              <input id="pos-search" type="search" placeholder="Cari produk / kode..." class="rounded-lg border border-[#D4CBB8] px-3 py-1.5 text-xs w-48" />
             </div>
+            <div id="pos-category-tabs" class="flex flex-wrap gap-1.5"></div>
             <div id="pos-product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
 
             <form id="pos-manual-form" class="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-3 border-t border-[#EFEAE0]">
@@ -241,8 +242,16 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <form id="hpp-form" class="lg:col-span-2 bg-white rounded-2xl p-4 border border-[#E2DACB] shadow-sm space-y-4">
             <h2 class="text-sm font-bold text-[#2B1E18]">Kalkulator Resep & HPP Produk</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input id="hpp-product-name" type="text" required placeholder="Nama produk (cth: Es Kopi Susu Tikum)" class="sm:col-span-2 rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input id="hpp-product-code" type="text" placeholder="Kode produk (cth: KPS-01)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm uppercase" />
+              <select id="hpp-product-category" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm bg-white">
+                <option value="Kopi Susu">Kopi Susu (Kopi Klasik)</option>
+                <option value="Aren Coffee">Aren Coffee (Es Kopi)</option>
+                <option value="Coklat">Coklat (Powder)</option>
+                <option value="Tea Susu">Tea Susu (Tea)</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+              <input id="hpp-product-name" type="text" required placeholder="Nama produk (cth: Es Kopi Susu Tikum)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
               <input id="hpp-sell-price" type="number" min="0" step="500" required placeholder="Harga jual (Rp)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
             </div>
 
@@ -292,8 +301,16 @@
             <h2 class="text-sm font-bold text-[#2B1E18]">Tambah / Input Produk Manual</h2>
             <span class="text-xs text-[#6B5B50]">Untuk produk berbasis resep, gunakan tab Hitung HPP</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <input id="prod-name" type="text" required placeholder="Nama produk" class="sm:col-span-2 rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <input id="prod-code" type="text" placeholder="Kode (cth: PRD-01)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm uppercase" />
+            <select id="prod-category" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm bg-white">
+              <option value="Kopi Susu">Kopi Susu (Kopi Klasik)</option>
+              <option value="Aren Coffee">Aren Coffee (Es Kopi)</option>
+              <option value="Coklat">Coklat (Powder)</option>
+              <option value="Tea Susu">Tea Susu (Tea)</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+            <input id="prod-name" type="text" required placeholder="Nama produk" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
             <input id="prod-cost" type="number" min="0" step="500" required placeholder="Harga beli / HPP (Rp)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
             <input id="prod-price" type="number" min="0" step="500" required placeholder="Harga jual (Rp)" class="rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
           </div>
@@ -693,6 +710,48 @@
     </form>
   </div>
 
+  <!-- Modal Edit Produk -->
+  <div id="prod-edit-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <form id="prod-edit-form" class="bg-white rounded-2xl p-6 max-w-md w-full space-y-3 shadow-xl">
+      <h3 class="font-bold text-base text-[#2B1E18]">Edit Produk</h3>
+      <input id="edit-prod-id" type="hidden" />
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs text-[#6B5B50] mb-1">Kode Produk</label>
+          <input id="edit-prod-code" type="text" placeholder="KPS-01" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#6B5B50] mb-1">Kategori</label>
+          <select id="edit-prod-category" class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm bg-white">
+            <option value="Kopi Susu">Kopi Susu (Kopi Klasik)</option>
+            <option value="Aren Coffee">Aren Coffee (Es Kopi)</option>
+            <option value="Coklat">Coklat (Powder)</option>
+            <option value="Tea Susu">Tea Susu (Tea)</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs text-[#6B5B50] mb-1">Nama Produk</label>
+        <input id="edit-prod-name" type="text" required class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs text-[#6B5B50] mb-1">Harga Beli / HPP (Rp)</label>
+          <input id="edit-prod-cost" type="number" min="0" step="100" required class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#6B5B50] mb-1">Harga Jual (Rp)</label>
+          <input id="edit-prod-price" type="number" min="0" step="500" required class="w-full rounded-xl border border-[#D4CBB8] px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" id="prod-edit-cancel" class="flex-1 rounded-xl bg-[#EFE7DA] text-[#3D2B22] text-sm font-semibold py-2">Batal</button>
+        <button type="submit" class="flex-1 rounded-xl bg-[#5C4033] text-white text-sm font-semibold py-2">Simpan</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Modal QR Member -->
   <div id="qr-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center space-y-4 shadow-xl">
@@ -786,6 +845,10 @@
     const saleEditForm = document.getElementById("sale-edit-form");
     const saleEditCancel = document.getElementById("sale-edit-cancel");
 
+    const prodEditModal = document.getElementById("prod-edit-modal");
+    const prodEditForm = document.getElementById("prod-edit-form");
+    const prodEditCancel = document.getElementById("prod-edit-cancel");
+
     const hppForm = document.getElementById("hpp-form");
     const hppRowsEl = document.getElementById("hpp-rows");
     const hppAddRowBtn = document.getElementById("hpp-add-row");
@@ -827,6 +890,15 @@
     let customers = [];
     let cart = [];
     let orderMode = "direct";
+    let activePosCategory = "ALL";
+    const POS_CATEGORIES = [
+      { key: "ALL", label: "Semua" },
+      { key: "Kopi Susu", label: "Kopi Susu (Kopi Klasik)" },
+      { key: "Aren Coffee", label: "Aren Coffee (Es Kopi)" },
+      { key: "Coklat", label: "Coklat (Powder)" },
+      { key: "Tea Susu", label: "Tea Susu (Tea)" },
+      { key: "Lainnya", label: "Lainnya" }
+    ];
     let historyFilter = "all";
     let payChoice = "cash";
     let settleChoice = "cash";
@@ -1019,17 +1091,42 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    function renderPosCategoryTabs() {
+      const tabsEl = document.getElementById("pos-category-tabs");
+      if (!tabsEl) return;
+      tabsEl.innerHTML = POS_CATEGORIES.map((cat) => {
+        const count = cat.key === "ALL"
+          ? products.filter((p) => p.active !== false).length
+          : products.filter((p) => p.active !== false && (p.category || "Lainnya") === cat.key).length;
+        const active = activePosCategory === cat.key;
+        return `<button type="button" data-pos-cat="${cat.key}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${active ? "bg-[#5C4033] text-white" : "bg-[#F5F0E6] text-[#3D2B22] hover:bg-[#EAE2D3]"}">${cat.label} <span class="opacity-75">(${count})</span></button>`;
+      }).join("");
+    }
+
     function renderPosProducts() {
+      renderPosCategoryTabs();
       const q = (posSearch.value || "").trim().toLowerCase();
-      const activeProds = products.filter((p) => p.active !== false && (!q || String(p.name || "").toLowerCase().includes(q)));
+      const activeProds = products.filter((p) => {
+        if (p.active === false) return false;
+        const cat = p.category || "Lainnya";
+        if (activePosCategory !== "ALL" && cat !== activePosCategory) return false;
+        if (!q) return true;
+        return String(p.name || "").toLowerCase().includes(q)
+          || String(p.code || "").toLowerCase().includes(q)
+          || String(cat).toLowerCase().includes(q);
+      });
       posProductGrid.innerHTML = activeProds.length
         ? activeProds.map((p) => `
-          <button type="button" data-pos-prod="${p.id}" class="text-left p-3 rounded-xl border border-[#E2DACB] bg-[#FAF7F0] hover:bg-[#EFE7DA] transition">
+          <button type="button" data-pos-prod="${p.id}" class="text-left p-3 rounded-xl border border-[#E2DACB] bg-[#FAF7F0] hover:bg-[#EFE7DA] transition space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#EFE7DA] text-[#5C4033]">${p.code || "NO-CODE"}</span>
+              <span class="text-[10px] text-[#7A6B60] truncate">${p.category || "Lainnya"}</span>
+            </div>
             <div class="text-xs font-bold text-[#2B1E18]">${p.name}</div>
-            <div class="text-xs text-[#5C4033] mt-0.5">${fmtRp(p.sellPrice)}</div>
+            <div class="text-xs font-semibold text-[#5C4033]">${fmtRp(p.sellPrice)}</div>
             <div class="text-[10px] text-[#7A6B60]">HPP: ${fmtRp(p.hppCost)}</div>
           </button>`).join("")
-        : `<p class="col-span-full text-xs text-[#7A6B60] py-6 text-center">Belum ada produk aktif.</p>`;
+        : `<p class="col-span-full text-xs text-[#7A6B60] py-6 text-center">Belum ada produk aktif pada kategori ini.</p>`;
     }
 
     function renderCart() {
@@ -1160,12 +1257,13 @@
           const active = p.active !== false;
           return `
             <tr>
-              <td class="px-4 py-3"><div class="font-semibold">${p.name}</div><div class="text-[11px] text-[#6B5B50]">${(p.recipe || []).length ? `${p.recipe.length} bahan resep` : "Manual"}</div></td>
+              <td class="px-4 py-3"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#EFE7DA] text-[#5C4033]">${p.code || "-"}</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-[#FAF7F0] border border-[#E2DACB] text-[#6B5B50]">${p.category || "Lainnya"}</span></div><div class="font-semibold mt-0.5">${p.name}</div><div class="text-[11px] text-[#6B5B50]">${(p.recipe || []).length ? `${p.recipe.length} bahan resep` : "Manual"}</div></td>
               <td class="px-4 py-3">${fmtRp(cost)}</td>
               <td class="px-4 py-3 font-medium">${fmtRp(sell)}</td>
               <td class="px-4 py-3 font-bold ${profit >= 0 ? "text-emerald-700" : "text-red-700"}">${fmtRp(profit)} (${margin}%)</td>
               <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${active ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-500"}">${active ? "Aktif" : "Nonaktif"}</span></td>
               <td class="px-4 py-3 text-right space-x-1">
+                <button type="button" data-edit-prod="${p.id}" class="px-2.5 py-1 rounded-lg bg-[#FAF7F0] border border-[#D4CBB8] hover:bg-[#EFE7DA] text-xs font-semibold">Edit</button>
                 <button type="button" data-toggle-prod="${p.id}" data-active="${active}" class="px-2.5 py-1 rounded-lg bg-[#EFE7DA] text-xs font-semibold">${active ? "Nonaktifkan" : "Aktifkan"}</button>
                 <button type="button" data-del-prod="${p.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Hapus</button>
               </td>
@@ -1376,6 +1474,13 @@
     [repDate, repMonth].forEach((el) => el.addEventListener("change", renderReports));
     [posDiscountEl, posMethodEl, posPaidEl].forEach((el) => el.addEventListener("input", renderCart));
     document.getElementById("pos-clear").addEventListener("click", () => { cart = []; posDiscountEl.value = "0"; posPaidEl.value = "0"; renderCart(); });
+
+    document.getElementById("pos-category-tabs")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pos-cat]");
+      if (!btn) return;
+      activePosCategory = btn.dataset.posCat;
+      renderPosProducts();
+    });
 
     posProductGrid.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-pos-prod]");
@@ -1936,7 +2041,10 @@
         hppCost += unitCost * qty;
       }
       if (!name) return;
-      await addDoc(collection(db, "products"), { name, sellPrice, hppCost, profit: sellPrice - hppCost, recipe, active: true, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+      const code = (document.getElementById("hpp-product-code")?.value || "").trim().toUpperCase();
+      const category = document.getElementById("hpp-product-category")?.value || "Lainnya";
+      await addDoc(collection(db, "products"), { code, category, name, sellPrice, hppCost, profit: sellPrice - hppCost, recipe, active: true, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+      if (document.getElementById("hpp-product-code")) document.getElementById("hpp-product-code").value = "";
       hppNameInput.value = ""; hppSellInput.value = ""; hppRowsEl.innerHTML = ""; createRecipeRow(); calcHppPreview(); showToast(`Produk "${name}" & HPP tersimpan.`);
     });
 
@@ -1944,14 +2052,44 @@
       e.preventDefault();
       const name = document.getElementById("prod-name").value.trim(), hppCost = Number(document.getElementById("prod-cost").value || 0), sellPrice = Number(document.getElementById("prod-price").value || 0);
       if (!name) return;
-      await addDoc(collection(db, "products"), { name, hppCost, sellPrice, profit: sellPrice - hppCost, recipe: [], active: true, outlet: OUTLET_ID, createdAt: serverTimestamp() });
+      const code = (document.getElementById("prod-code")?.value || "").trim().toUpperCase();
+      const category = document.getElementById("prod-category")?.value || "Lainnya";
+      await addDoc(collection(db, "products"), { code, category, name, hppCost, sellPrice, profit: sellPrice - hppCost, recipe: [], active: true, outlet: OUTLET_ID, createdAt: serverTimestamp() });
       prodForm.reset(); showToast("Produk tersimpan.");
     });
 
     prodTbody.addEventListener("click", async (e) => {
-      const toggleBtn = e.target.closest("[data-toggle-prod]"), delBtn = e.target.closest("[data-del-prod]");
-      if (toggleBtn) { await updateDoc(doc(db, "products", toggleBtn.dataset.toggleProd), { active: toggleBtn.dataset.active !== "true" }); showToast("Status produk diperbarui."); }
+      const editBtn = e.target.closest("[data-edit-prod]"), toggleBtn = e.target.closest("[data-toggle-prod]"), delBtn = e.target.closest("[data-del-prod]");
+      if (editBtn) {
+        const prod = products.find((p) => p.id === editBtn.dataset.editProd);
+        if (!prod) return;
+        document.getElementById("edit-prod-id").value = prod.id;
+        document.getElementById("edit-prod-code").value = prod.code || "";
+        document.getElementById("edit-prod-category").value = prod.category || "Lainnya";
+        document.getElementById("edit-prod-name").value = prod.name || "";
+        document.getElementById("edit-prod-cost").value = Number(prod.hppCost || 0);
+        document.getElementById("edit-prod-price").value = Number(prod.sellPrice || 0);
+        prodEditModal.classList.remove("hidden"); prodEditModal.classList.add("flex");
+      } else if (toggleBtn) { await updateDoc(doc(db, "products", toggleBtn.dataset.toggleProd), { active: toggleBtn.dataset.active !== "true" }); showToast("Status produk diperbarui."); }
       else if (delBtn && confirm("Hapus produk ini?")) { await deleteDoc(doc(db, "products", delBtn.dataset.delProd)); showToast("Produk dihapus."); }
+    });
+
+    prodEditCancel.addEventListener("click", () => { prodEditModal.classList.add("hidden"); prodEditModal.classList.remove("flex"); });
+
+    prodEditForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("edit-prod-id").value;
+      const code = (document.getElementById("edit-prod-code").value || "").trim().toUpperCase();
+      const category = document.getElementById("edit-prod-category").value || "Lainnya";
+      const name = document.getElementById("edit-prod-name").value.trim();
+      const hppCost = Math.max(0, Number(document.getElementById("edit-prod-cost").value || 0));
+      const sellPrice = Math.max(0, Number(document.getElementById("edit-prod-price").value || 0));
+      if (!id || !name) return;
+      await updateDoc(doc(db, "products", id), {
+        code, category, name, hppCost, sellPrice, profit: sellPrice - hppCost, updatedAt: serverTimestamp()
+      });
+      prodEditModal.classList.add("hidden"); prodEditModal.classList.remove("flex");
+      showToast(`Produk "${name}" diperbarui.`);
     });
 
     custSaveMax.addEventListener("click", async () => {
