@@ -53,7 +53,7 @@
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight">POS Kasir — Titik Kumpul Coffee</h1>
-          <p class="text-xs text-[#D8CFC2]">@tikum.pangkep • Bahan terpotong saat order • Stempel hanya transaksi lunas</p>
+          <p class="text-xs text-[#D8CFC2]">@tikum.pangkep • Bahan terpotong saat order • Stempel sesuai jumlah produk lunas</p>
         </div>
         <div class="flex items-center gap-2">
           <a
@@ -173,7 +173,7 @@
 
             <label id="pos-stamp-row" class="flex items-center gap-2 text-xs text-[#4A3B32]">
               <input id="pos-auto-stamp" type="checkbox" checked class="rounded" />
-              <span>Otomatis +1 stempel member terdaftar jika lunas & ≥ Rp15.000</span>
+              <span>Otomatis stempel member sesuai jumlah produk dibayar (jika lunas &amp; ≥ Rp15.000)</span>
             </label>
 
             <button id="pos-submit" type="button" class="w-full rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-bold py-2.5">
@@ -1067,6 +1067,11 @@
       return { subtotal, totalCost, discount, total, paid, change, profit };
     }
 
+    function calcProductStampQty(items) {
+      const totalQty = (items || []).reduce((sum, it) => sum + Math.max(0, Number(it?.qty || 0)), 0);
+      return Math.max(0, Math.floor(totalQty));
+    }
+
     function collectIngredientUsage(items) {
       const needed = new Map();
       for (const item of items || []) {
@@ -1564,13 +1569,14 @@
               stockDeducted: true, status: "unpaid", outlet: OUTLET_ID, createdAt: serverTimestamp()
             });
           } else {
-            const canStamp = !isCredit && total >= MIN_STAMP_AMOUNT && custRef && custSnap?.exists();
+            const stampQty = !isCredit ? calcProductStampQty(mergedItems) : 0;
+            const canStamp = !isCredit && stampQty > 0 && total >= MIN_STAMP_AMOUNT && custRef && custSnap?.exists();
             const saleRef = doc(collection(db, "sales"));
             tx.set(saleRef, {
               txDate, orderType: "merged", label: finalLabel, items: mergedItems, subtotal, discount, total, totalCost, profit: total - totalCost,
               paymentMethod: isCredit ? "credit" : mergePayMode, paymentStatus: isCredit ? "unpaid" : "paid",
               paidAmount: isCredit ? 0 : total, receivableAmount: isCredit ? total : 0, memberPhone: phoneId || "",
-              stockDeducted: true, stampAwarded: Boolean(canStamp), ...(canStamp ? { stampCustomerId: custId } : {}),
+              stockDeducted: true, stampAwarded: Boolean(canStamp), stampQty: canStamp ? stampQty : 0, ...(canStamp ? { stampCustomerId: custId } : {}),
               outlet: OUTLET_ID, createdAt: serverTimestamp()
             });
             if (!isCredit) {
@@ -1581,9 +1587,9 @@
                 });
               }
               if (canStamp) {
-                tx.update(custRef, { stamps: Number(custSnap.data().stamps || 0) + 1, updatedAt: serverTimestamp() });
+                tx.update(custRef, { stamps: Number(custSnap.data().stamps || 0) + stampQty, updatedAt: serverTimestamp() });
                 tx.set(doc(collection(db, "customers", custId, "logs")), {
-                  type: "STAMP_ADD", note: `+1 stempel otomatis transaksi lunas (${fmtRp(total)})`, createdAt: serverTimestamp()
+                  type: "STAMP_ADD", note: `+${stampQty} stempel otomatis (${stampQty} produk lunas, ${fmtRp(total)})`, createdAt: serverTimestamp()
                 });
               }
             }
@@ -1625,13 +1631,14 @@
         }
 
         const method = isCredit ? "credit" : posMethodEl.value;
-        const canStamp = !isCredit && wantStamp && custRef && custSnap?.exists();
+        const stampQty = !isCredit ? calcProductStampQty(cartSnapshot) : 0;
+        const canStamp = !isCredit && wantStamp && stampQty > 0 && custRef && custSnap?.exists();
         const saleRef = doc(collection(db, "sales"));
         tx.set(saleRef, {
           txDate, orderType: isCredit ? "credit" : "direct", label: label || "", items: cartSnapshot, subtotal: t.subtotal, discount: t.discount,
           total: t.total, totalCost: t.totalCost, profit: t.profit, paymentMethod: method, paymentStatus: isCredit ? "unpaid" : "paid",
           paidAmount: isCredit ? 0 : t.total, receivableAmount: isCredit ? t.total : 0, memberPhone: phoneId || "",
-          stockDeducted: true, stampAwarded: Boolean(canStamp), ...(canStamp ? { stampCustomerId: custId } : {}),
+          stockDeducted: true, stampAwarded: Boolean(canStamp), stampQty: canStamp ? stampQty : 0, ...(canStamp ? { stampCustomerId: custId } : {}),
           outlet: OUTLET_ID, createdAt: serverTimestamp()
         });
         if (!isCredit) {
@@ -1642,17 +1649,17 @@
             });
           }
           if (canStamp) {
-            stampGiven = true;
-            tx.update(custRef, { stamps: Number(custSnap.data().stamps || 0) + 1, updatedAt: serverTimestamp() });
+            stampGiven = stampQty;
+            tx.update(custRef, { stamps: Number(custSnap.data().stamps || 0) + stampQty, updatedAt: serverTimestamp() });
             tx.set(doc(collection(db, "customers", custId, "logs")), {
-              type: "STAMP_ADD", note: `+1 stempel otomatis transaksi lunas (${fmtRp(t.total)})`, createdAt: serverTimestamp()
+              type: "STAMP_ADD", note: `+${stampQty} stempel otomatis (${stampQty} produk lunas, ${fmtRp(t.total)})`, createdAt: serverTimestamp()
             });
           }
         }
       });
 
       cart = []; posDiscountEl.value = "0"; posPaidEl.value = "0"; document.getElementById("pos-label").value = ""; document.getElementById("pos-phone").value = ""; renderCart();
-      showToast(stampGiven ? "Lunas, stok terpotong & +1 stempel member." : (orderMode === "order" ? "Pesanan disimpan & stok terpotong." : orderMode === "credit" ? "Piutang dicatat & stok terpotong." : "Transaksi lunas & stok terpotong."));
+      showToast(stampGiven ? `Lunas, stok terpotong & +${stampGiven} stempel member.` : (orderMode === "order" ? "Pesanan disimpan & stok terpotong." : orderMode === "credit" ? "Piutang dicatat & stok terpotong." : "Transaksi lunas & stok terpotong."));
     });
 
     ordersTbody.addEventListener("click", async (e) => {
@@ -1729,13 +1736,14 @@
         const d = snap.data();
         const total = Number(d.total || 0);
         const finalPhone = phoneInput || d.memberPhone || "";
-        const canStamp = total >= MIN_STAMP_AMOUNT && custRef && custSnap?.exists();
+        const stampQty = calcProductStampQty(d.items || []);
+        const canStamp = stampQty > 0 && total >= MIN_STAMP_AMOUNT && custRef && custSnap?.exists();
         const saleRef = doc(collection(db, "sales"));
         tx.set(saleRef, {
           txDate, orderType: "order_paid", label: d.label || "", items: d.items || [], subtotal: Number(d.subtotal || 0), discount: Number(d.discount || 0),
           total, totalCost: Number(d.totalCost || 0), profit: total - Number(d.totalCost || 0),
           paymentMethod: payChoice, paymentStatus: "paid", paidAmount: total, receivableAmount: 0, memberPhone: finalPhone,
-          stockDeducted: true, stampAwarded: Boolean(canStamp), ...(canStamp ? { stampCustomerId: custId } : {}),
+          stockDeducted: true, stampAwarded: Boolean(canStamp), stampQty: canStamp ? stampQty : 0, ...(canStamp ? { stampCustomerId: custId } : {}),
           outlet: OUTLET_ID, createdAt: serverTimestamp()
         });
         if (total > 0) {
@@ -1745,16 +1753,16 @@
           });
         }
         if (canStamp) {
-          stampGiven = true;
-          tx.update(custRef, { stamps: Number(custSnap.data().stamps || 0) + 1, updatedAt: serverTimestamp() });
+          stampGiven = stampQty;
+          tx.update(custRef, { stamps: Number(custSnap.data().stamps || 0) + stampQty, updatedAt: serverTimestamp() });
           tx.set(doc(collection(db, "customers", custId, "logs")), {
-            type: "STAMP_ADD", note: `+1 stempel otomatis transaksi lunas (${fmtRp(total)})`, createdAt: serverTimestamp()
+            type: "STAMP_ADD", note: `+${stampQty} stempel otomatis (${stampQty} produk lunas, ${fmtRp(total)})`, createdAt: serverTimestamp()
           });
         }
         tx.delete(ref);
       });
       orderPayModal.classList.add("hidden"); orderPayModal.classList.remove("flex");
-      showToast(stampGiven ? "Pesanan lunas & +1 stempel member." : "Pesanan lunas.");
+      showToast(stampGiven ? `Pesanan lunas & +${stampGiven} stempel member.` : "Pesanan lunas.");
     });
 
     historyTbody.addEventListener("click", (e) => {
@@ -1808,11 +1816,12 @@
         if (d.paymentStatus === "paid") return;
         const amt = Number(d.receivableAmount ?? d.total ?? 0);
         const finalPhone = phoneInput || d.memberPhone || "";
-        const canStamp = d.stampAwarded !== true && amt >= MIN_STAMP_AMOUNT && custRef && custSnap?.exists();
+        const stampQty = calcProductStampQty(d.items || []);
+        const canStamp = d.stampAwarded !== true && stampQty > 0 && amt >= MIN_STAMP_AMOUNT && custRef && custSnap?.exists();
 
         tx.update(ref, {
           memberPhone: finalPhone, paymentStatus: "paid", paymentMethod: settleChoice, paidAmount: amt, receivableAmount: 0,
-          ...(canStamp ? { stampAwarded: true, stampCustomerId: custId } : {}),
+          ...(canStamp ? { stampAwarded: true, stampQty, stampCustomerId: custId } : {}),
           settledAt: serverTimestamp()
         });
         if (amt > 0) {
@@ -1822,15 +1831,15 @@
           });
         }
         if (canStamp) {
-          stampGiven = true;
-          tx.update(custRef, { stamps: Number(custSnap.data().stamps || 0) + 1, updatedAt: serverTimestamp() });
+          stampGiven = stampQty;
+          tx.update(custRef, { stamps: Number(custSnap.data().stamps || 0) + stampQty, updatedAt: serverTimestamp() });
           tx.set(doc(collection(db, "customers", custId, "logs")), {
-            type: "STAMP_ADD", note: `+1 stempel otomatis transaksi lunas (${fmtRp(amt)})`, createdAt: serverTimestamp()
+            type: "STAMP_ADD", note: `+${stampQty} stempel otomatis (${stampQty} produk lunas, ${fmtRp(amt)})`, createdAt: serverTimestamp()
           });
         }
       });
       settleCreditModal.classList.add("hidden"); settleCreditModal.classList.remove("flex");
-      showToast(stampGiven ? "Piutang lunas & +1 stempel member." : "Piutang berhasil dilunasi.");
+      showToast(stampGiven ? `Piutang lunas & +${stampGiven} stempel member.` : "Piutang berhasil dilunasi.");
     });
 
     saleEditCancel.addEventListener("click", () => { saleEditModal.classList.add("hidden"); saleEditModal.classList.remove("flex"); });
