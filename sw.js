@@ -1,8 +1,9 @@
-const CACHE_NAME = "tikum-kasir-v3";
+const CACHE_NAME = "tikum-kasir-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./js/config.js",
   "./js/firebase.js",
   "./js/wa-share.js"
 ];
@@ -30,21 +31,41 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first untuk HTML/JS agar perubahan kasir tidak nyangkut cache lama
   if (url.pathname.endsWith(".html") || url.pathname.endsWith(".js")) {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(async () => {
+          const cached = await caches.match(req);
+          if (cached) return cached;
+          if (req.mode === "navigate") {
+            return (await caches.match("./index.html")) || new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+          }
+          return new Response("", { status: 504, statusText: "Gateway Timeout" });
+        })
     );
     return;
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req))
+    caches.match(req).then(async (cached) => {
+      if (cached) return cached;
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      } catch (_) {
+        return new Response("", { status: 504, statusText: "Offline" });
+      }
+    })
   );
 });
