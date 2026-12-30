@@ -56,6 +56,13 @@
           <p class="text-xs text-[#D8CFC2]">@tikum.pangkep • Bahan terpotong saat order • Stempel sesuai jumlah produk lunas</p>
         </div>
         <div class="flex items-center gap-2">
+          <button
+            id="open-qr-tables-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-[#800020] hover:bg-[#66001a] text-white text-xs font-semibold transition"
+          >
+            QR Meja
+          </button>
           <a
             id="portal-pelanggan-link"
             href="https://nasargante-afk.github.io/loyaltycard.tikum/index.html"
@@ -80,7 +87,7 @@
       <nav class="flex flex-wrap items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-[#E2DACB] shadow-sm">
         <div class="flex flex-wrap gap-1.5" role="tablist">
           <button type="button" data-tab="cashier" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#5C4033] text-white">KASIR</button>
-          <button type="button" data-tab="orders" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#F5F0E6] text-[#3D2B22]">DAFTAR PESANAN</button>
+          <button type="button" data-tab="orders" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#F5F0E6] text-[#3D2B22] inline-flex items-center gap-1.5"><span>DAFTAR PESANAN</span><span id="orders-alert-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#800020] text-white">0</span></button>
           <button type="button" data-tab="history" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#F5F0E6] text-[#3D2B22]">RIWAYAT PENJUALAN</button>
           <button type="button" data-tab="products" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#F5F0E6] text-[#3D2B22]">PRODUK</button>
           <button type="button" data-tab="ingredients" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#F5F0E6] text-[#3D2B22] inline-flex items-center gap-1.5"><span>DAFTAR BAHAN</span><span id="ing-alert-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white">0</span></button>
@@ -770,6 +777,23 @@
     </div>
   </div>
 
+  <!-- Modal QR Meja & QR Umum -->
+  <div id="qr-tables-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-5 max-w-4xl w-full max-h-[88vh] flex flex-col gap-4 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFEAE0] pb-3">
+        <div>
+          <h3 class="font-bold text-base text-[#2B1E18]">QR Self-Order Pelanggan & QR Meja</h3>
+          <p class="text-xs text-[#6B5B50]">Scan QR untuk pesan mandiri. Tersimpan otomatis di Firestore (<span id="qr-table-count-label">6</span> meja).</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="add-table-btn" type="button" class="px-3 py-1.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold">+ Tambah Meja</button>
+          <button id="qr-tables-close" type="button" class="px-3 py-1.5 rounded-xl bg-[#EFE7DA] text-[#3D2B22] text-xs font-semibold">Tutup</button>
+        </div>
+      </div>
+      <div id="qr-tables-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
   <script type="module">
     import { ensureAuth, db } from "./js/firebase.js";
     import { APP_CONFIG } from "./js/config.js";
@@ -907,6 +931,7 @@
     let payChoice = "cash";
     let settleChoice = "cash";
     let maxStamps = 10;
+    let tableCount = 6;
     let unsubIng, unsubProd, unsubOrders, unsubSales, unsubCash, unsubCust, unsubSettings;
     let toastTimer = null;
 
@@ -1283,10 +1308,21 @@
 
     function renderOrders() {
       ordersCount.textContent = `${openOrders.length} pesanan`;
+      const oBadge = document.getElementById("orders-alert-badge");
+      if (oBadge) {
+        oBadge.textContent = String(openOrders.length);
+        oBadge.classList.toggle("hidden", openOrders.length === 0);
+      }
       ordersTbody.innerHTML = openOrders.length
         ? openOrders.map((o) => `
           <tr>
-            <td class="px-4 py-3"><div class="font-semibold">${o.label || "Pesanan"}</div><div class="text-[11px] text-[#6B5B50]">${o.memberPhone || "-"}</div></td>
+            <td class="px-4 py-3">
+              <div class="font-semibold flex items-center gap-1.5 flex-wrap">
+                <span>${o.label || "Pesanan"}</span>
+                ${o.source === "qr_self_order" ? `<span class="px-1.5 py-0.5 rounded bg-[#800020] text-white text-[10px] font-bold">QR</span>` : ""}
+              </div>
+              <div class="text-[11px] text-[#6B5B50]">${o.memberPhone || "-"}${o.note ? ` • <em>${o.note}</em>` : ""}</div>
+            </td>
             <td class="px-4 py-3 text-xs">${(o.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ") || "-"}</td>
             <td class="px-4 py-3 text-xs">${fmtRp(o.discount || 0)}</td>
             <td class="px-4 py-3 font-bold">${fmtRp(o.total || 0)}</td>
@@ -1426,6 +1462,13 @@
     async function startData() {
       await ensureAuth();
       [unsubIng, unsubProd, unsubOrders, unsubSales, unsubCash, unsubCust, unsubSettings].forEach((u) => u && u());
+      onSnapshot(doc(db, "settings", "tables"), (snap) => {
+        if (snap.exists()) {
+          tableCount = Math.max(1, Number(snap.data().count || 6));
+          const lbl = document.getElementById("qr-table-count-label");
+          if (lbl) lbl.textContent = String(tableCount);
+        }
+      });
       unsubSettings = onSnapshot(doc(db, "settings", "loyalty"), (snap) => {
         if (snap.exists()) { maxStamps = Math.max(1, Number(snap.data().maxStamps || 10)); custMaxInput.value = String(maxStamps); renderCustomers(); }
       });
@@ -2142,6 +2185,62 @@
     });
 
     qrClose.addEventListener("click", () => { qrModal.classList.add("hidden"); qrModal.classList.remove("flex"); });
+
+
+    const qrTablesModal = document.getElementById("qr-tables-modal");
+    const openQrTablesBtn = document.getElementById("open-qr-tables-btn");
+    const qrTablesClose = document.getElementById("qr-tables-close");
+    const addTableBtn = document.getElementById("add-table-btn");
+    const qrTablesGrid = document.getElementById("qr-tables-grid");
+
+    function getOrderBaseUrl() {
+      const u = new URL("./order.html", window.location.href);
+      return u.href;
+    }
+
+    function renderQrTables() {
+      const lbl = document.getElementById("qr-table-count-label");
+      if (lbl) lbl.textContent = String(tableCount);
+      const base = getOrderBaseUrl();
+      const cards = [
+        { title: "QR Umum / Takeaway", subtitle: "Tanpa meja terkunci", url: base }
+      ];
+      for (let i = 1; i <= tableCount; i++) {
+        const num = String(i).padStart(2, "0");
+        cards.push({ title: `Meja ${num}`, subtitle: `order.html?meja=${num}`, url: `${base}?meja=${num}` });
+      }
+      qrTablesGrid.innerHTML = cards.map((c) => {
+        const imgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(c.url)}`;
+        return `
+          <div class="rounded-2xl border border-[#E2DACB] bg-[#FAF7F0] p-3 flex flex-col items-center text-center gap-2">
+            <div class="text-xs font-bold text-[#2B1E18]">${c.title}</div>
+            <img src="${imgUrl}" alt="${c.title}" class="w-32 h-32 rounded-xl bg-white p-1 border border-[#E2DACB]" />
+            <div class="text-[10px] text-[#6B5B50] break-all">${c.subtitle}</div>
+            <div class="flex gap-1.5 w-full">
+              <a href="${c.url}" target="_blank" rel="noopener" class="flex-1 py-1 rounded-lg bg-[#5C4033] text-white text-[10px] font-semibold">Buka</a>
+              <a href="${imgUrl}" download="${c.title.replace(/\s+/g, "_")}.png" target="_blank" rel="noopener" class="flex-1 py-1 rounded-lg bg-white border border-[#D4CBB8] text-[#3D2B22] text-[10px] font-semibold">Unduh</a>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    openQrTablesBtn?.addEventListener("click", () => {
+      renderQrTables();
+      qrTablesModal.classList.remove("hidden");
+      qrTablesModal.classList.add("flex");
+    });
+
+    qrTablesClose?.addEventListener("click", () => {
+      qrTablesModal.classList.add("hidden");
+      qrTablesModal.classList.remove("flex");
+    });
+
+    addTableBtn?.addEventListener("click", async () => {
+      tableCount += 1;
+      await setDoc(doc(db, "settings", "tables"), { count: tableCount, updatedAt: serverTimestamp() }, { merge: true });
+      renderQrTables();
+      showToast(`Meja ${String(tableCount).padStart(2, "0")} ditambahkan.`);
+    });
 
     const portalLinkEl = document.getElementById("portal-pelanggan-link");
     if (portalLinkEl) portalLinkEl.href = CARD_PORTAL_URL;
